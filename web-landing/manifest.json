@@ -1,16 +1,25 @@
 {
+  "id": "/app",
   "name": "uFree",
   "short_name": "uFree",
   "description": "100% free, offline-first disc golf scorecard, wind caddie, GPS rangefinder, bag lab, and live multiplayer app.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F0E6",
-  "theme_color": "#171C17",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F7F4EC",
+  "theme_color": "#0B0E0B",
   "icons": [
     {
-      "src": "/icon.png",
-      "sizes": "1024x1024",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
@@ -18,6 +27,26 @@
       "src": "/favicon.png",
       "sizes": "48x48",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start Round",
+      "short_name": "Play",
+      "url": "/app",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Player Profile",
+      "short_name": "Profile",
+      "url": "/app/profile",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Putting Lab",
+      "short_name": "Putt Lab",
+      "url": "/app/tools/practice",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

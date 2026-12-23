@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>uFree — Free Forever Disc Golf Scorecard, Stats &amp; CSV Switcher</title>
   <meta name="description" content="Switch your disc golf rounds in 10 seconds. Unlimited round history, Tour Strokes Gained, Live Wind Caddie, GPS Maps, Bag Lab, and Live Multi-Phone Scorecards — $0 forever." />
-  <meta name="theme-color" content="#171C17" />
+  <meta name="theme-color" content="#0B0E0B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="uFree" />
   <link rel="canonical" href="https://ufreediscgolf.com/" />
   <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
 
   <meta property="og:type" content="website" />
@@ -1289,7 +1293,7 @@
                 Tap Menu (&vellip;) &rarr; Install App / Add to Home Screen.
               </div>
             </div>
-            <a class="btn btn-pine" href="/app">OPEN WEB APP</a>
+            <a class="btn btn-pine" id="installAppCta" href="/app">OPEN WEB APP</a>
           </div>
         </div>
       </div>
@@ -1610,6 +1614,41 @@
       });
       document.getElementById('printPosterBtn').addEventListener('click', function () {
         window.print();
+      });
+
+      // Wire 1-tap PWA install prompt on Android Chrome / Edge
+      var deferredPwaPrompt = null;
+      var installCta = document.getElementById('installAppCta');
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        if (installCta) {
+          installCta.textContent = 'INSTALL APP NOW';
+          installCta.setAttribute('role', 'button');
+        }
+      });
+      if (installCta) {
+        installCta.addEventListener('click', function (e) {
+          if (!deferredPwaPrompt) return;
+          e.preventDefault();
+          var p = deferredPwaPrompt;
+          deferredPwaPrompt = null;
+          p.prompt().then(function () {
+            return p.userChoice;
+          }).then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              installCta.textContent = 'INSTALLED — OPEN APP';
+            } else {
+              installCta.textContent = 'OPEN WEB APP';
+            }
+          }).catch(function () {
+            window.location.href = '/app';
+          });
+        });
+      }
+      window.addEventListener('appinstalled', function () {
+        deferredPwaPrompt = null;
+        if (installCta) installCta.textContent = 'INSTALLED — OPEN APP';
       });
 
       // Register Network-First PWA Service Worker

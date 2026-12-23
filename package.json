@@ -48,7 +48,10 @@
     "web": "expo start --web",
     "test": "vitest run",
     "typecheck": "node --stack-size=8192 node_modules/typescript/bin/tsc --noEmit",
-    "build:site": "node scripts/build-web-site.js"
+    "build:site": "node scripts/build-web-site.js",
+    "mobile:android:apk": "npx eas-cli build --platform android --profile preview",
+    "mobile:android:store": "npx eas-cli build --platform android --profile production",
+    "mobile:ios": "npx eas-cli build --platform ios --profile production"
   },
   "private": true
 }

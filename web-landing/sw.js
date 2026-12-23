@@ -1,6 +1,14 @@
-/* uFree Network-First PWA Service Worker */
-const CACHE_NAME = 'ufree-shell-v1';
-const SHELL_ASSETS = ['/', '/manifest.json', '/icon.png', '/favicon.png', '/og-card.png'];
+/* uFree Network-First PWA Service Worker v2 (Offline Woods Ready) */
+const CACHE_NAME = 'ufree-shell-v2';
+const SHELL_ASSETS = [
+  '/',
+  '/app',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/favicon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -45,7 +53,9 @@ self.addEventListener('fetch', (event) => {
         .catch(() =>
           caches.match(req).then((cached) => {
             if (cached) return cached;
-            if (url.pathname.startsWith('/app')) return caches.match('/app/index.html');
+            if (url.pathname.startsWith('/app')) {
+              return caches.match('/app/index.html').then((appRes) => appRes || caches.match('/app'));
+            }
             return caches.match('/');
           })
         )
@@ -53,8 +63,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable hashed bundles can serve cache-first after first fetch
-  if (url.pathname.startsWith('/app/_expo/')) {
+  // Immutable hashed JS bundles + bundled TTF fonts & icons serve cache-first after first fetch
+  if (
+    url.pathname.startsWith('/app/_expo/') ||
+    url.pathname.startsWith('/app/assets/') ||
+    url.pathname === '/icon-192.png' ||
+    url.pathname === '/icon-512.png' ||
+    url.pathname === '/apple-touch-icon.png' ||
+    url.pathname === '/favicon.png'
+  ) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>

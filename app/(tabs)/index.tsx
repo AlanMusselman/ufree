@@ -26,6 +26,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '../../src/components/BrandMark';
 import { CourseEditorModal } from '../../src/components/CourseEditorModal';
+import { InstallAppBanner } from '../../src/components/InstallAppBanner';
 import { PlayerAvatar } from '../../src/components/PlayerAvatar';
 import { ScoreBadge } from '../../src/components/ScoreBadge';
 import { useAuth } from '../../src/context/AuthContext';
@@ -264,6 +265,9 @@ export default function PlayScreen() {
             </Pressable>
           </View>
         </View>
+
+        {/* Mobile PWA 1-Tap Install Banner (Web only) */}
+        <InstallAppBanner />
 
         {/* CSV Handoff Auto-Import Confirmation Banner */}
         {importNotice && (
