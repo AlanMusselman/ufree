@@ -950,6 +950,65 @@
       }
     }
 
+    .pixel-strip {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-bottom-width: 4px;
+      border-right-width: 3px;
+    }
+
+    .pixel-stripe {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 5px;
+      width: 100%;
+    }
+
+    .pixel-stripe span:nth-child(1) { background: #4285F4; }
+    .pixel-stripe span:nth-child(2) { background: #C0362C; }
+    .pixel-stripe span:nth-child(3) { background: #F4B400; }
+    .pixel-stripe span:nth-child(4) { background: #124532; }
+
+    .pixel-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+    }
+
+    .pixel-copy {
+      flex: 1 1 340px;
+    }
+
+    .pixel-kicker {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 10.5px;
+      letter-spacing: 0.9px;
+      color: var(--slate);
+      margin-bottom: 5px;
+    }
+
+    .pixel-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.2px;
+      color: var(--ink);
+      margin: 0 0 5px;
+      line-height: 1.05;
+    }
+
+    .pixel-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
     @media (max-width: 900px) {
       .switcher-grid { grid-template-columns: 1fr; }
       .club-grid { grid-template-columns: 1fr; }
@@ -1063,6 +1122,22 @@
               <div class="ticker-val">100%</div>
               <div class="ticker-lbl">OFFLINE READY</div>
             </div>
+          </div>
+        </div>
+
+        <div class="pixel-strip" id="pixelPerkStrip">
+          <div class="pixel-stripe" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="pixel-inner">
+            <div class="pixel-copy">
+              <div class="pixel-kicker" id="pixelKicker">GOOGLE PIXEL BONUS &middot; AUTO-DETECTED</div>
+              <h3 class="pixel-title" id="pixelTitle">PLAYING ON A GOOGLE PIXEL?</h3>
+              <p class="pixel-desc" id="pixelDesc">
+                Unlock the preloaded 18-Hole Golden Gate Park Pro Caddy Book, verified Pixel Founder Stamp (#00), and 1-tap Chrome full-screen install &mdash; free forever.
+              </p>
+            </div>
+            <a class="btn btn-ink btn-lg" id="pixelCta" href="/app">UNLOCK ON PIXEL</a>
           </div>
         </div>
       </div>
@@ -1638,6 +1713,49 @@
       document.getElementById('printPosterBtn').addEventListener('click', function () {
         window.print();
       });
+
+      // Detect Google Pixel (UA, Chromium Client Hints, or ?pixel=1 preview)
+      (function () {
+        var isPreview = /[?&]pixel=1\b/.test(window.location.search || '');
+        var uaMatch = (navigator.userAgent || '').match(
+          /\b(Pixel(?:\s+(?:\d{1,2}(?:\s*Pro(?:\s*XL)?|\s*a)?|Fold|Tablet))?)\b/i
+        );
+        var applyPixelState = function (label, previewFlag) {
+          var k = document.getElementById('pixelKicker');
+          var t = document.getElementById('pixelTitle');
+          var cta = document.getElementById('pixelCta');
+          if (k) k.textContent = 'GOOGLE PIXEL DETECTED · ' + label.toUpperCase() + ' · PERKS READY';
+          if (t) t.textContent = 'CLAIM YOUR PIXEL BAY PERKS';
+          if (cta) {
+            cta.textContent = 'CLAIM PERKS & OPEN APP';
+            cta.className = 'btn btn-primary btn-lg';
+            cta.setAttribute('href', previewFlag ? '/app?pixel=1' : '/app');
+            cta.addEventListener('click', function () {
+              try {
+                if (!previewFlag) localStorage.setItem('ufree:v1:pixel_verified', label);
+              } catch (e) {}
+            });
+          }
+        };
+        if (isPreview) {
+          applyPixelState('Google Pixel', true);
+          return;
+        }
+        if (uaMatch) {
+          applyPixelState(uaMatch[1], false);
+          return;
+        }
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          navigator.userAgentData
+            .getHighEntropyValues(['model'])
+            .then(function (hints) {
+              if (hints && hints.model && /pixel/i.test(hints.model)) {
+                applyPixelState(hints.model, false);
+              }
+            })
+            .catch(function () {});
+        }
+      })();
 
       // Wire 1-tap PWA install prompt on Android Chrome / Edge
       var deferredPwaPrompt = null;

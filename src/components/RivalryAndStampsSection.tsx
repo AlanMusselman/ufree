@@ -1,5 +1,5 @@
 import { Award, Shield, Swords } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   computeFieldcraftStamps,
@@ -10,6 +10,7 @@ import {
 import { Colors, formatRelativeScore } from '../theme/colors';
 import { Fonts } from '../theme/typography';
 import { OpenFlightState } from '../types/models';
+import { detectGooglePixelAsync } from '../utils/pixelDevice';
 
 const ACCENT_HEX: Record<StampAccentKey, string> = {
   pine: Colors.pine,
@@ -29,7 +30,24 @@ export const RivalryAndStampsSection: React.FC<Props> = ({ state }) => {
     () => computeRivalries(state.rounds, state.settings.primaryPlayerName),
     [state.rounds, state.settings.primaryPlayerName]
   );
-  const stamps = useMemo(() => computeFieldcraftStamps(state), [state]);
+  const [pixelFounder, setPixelFounder] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    detectGooglePixelAsync()
+      .then((info) => {
+        if (alive && info.isPixel && info.claimed) setPixelFounder(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const stamps = useMemo(
+    () => computeFieldcraftStamps(state, { pixelFounder }),
+    [state, pixelFounder]
+  );
   const unlockedCount = stamps.filter((s) => s.unlocked).length;
 
   return (

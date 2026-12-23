@@ -272,13 +272,16 @@ export function computePersonalRecords(state: OpenFlightState): PersonalRecords 
   };
 }
 
-export function computeFieldcraftStamps(state: OpenFlightState): FieldcraftStamp[] {
+export function computeFieldcraftStamps(
+  state: OpenFlightState,
+  options?: { pixelFounder?: boolean }
+): FieldcraftStamp[] {
   const s = getStreaksAndFlags(state);
   const pro = computeProStats(state.rounds, state.settings.primaryPlayerName);
   const throwBest = s.longestThrowFt ?? 0;
   const topRating = s.highestRating ?? 0;
 
-  return [
+  const base: FieldcraftStamp[] = [
     {
       id: 'FIRST_ROUND',
       code: '01',
@@ -388,4 +391,21 @@ export function computeFieldcraftStamps(state: OpenFlightState): FieldcraftStamp
       accentKey: 'ink',
     },
   ];
+
+  if (options?.pixelFounder) {
+    return [
+      {
+        id: 'PIXEL_FOUNDER',
+        code: '00',
+        title: 'Pixel Founder',
+        description: 'Verified Google Pixel Bay Edition · 18H GGP Caddy.',
+        unlocked: true,
+        progressText: 'PIXEL',
+        accentKey: 'sky',
+      },
+      ...base,
+    ];
+  }
+
+  return base;
 }

@@ -61,6 +61,7 @@ import {
   ThrowHand,
 } from '../src/types/models';
 import { selectHaptic, successHaptic } from '../src/utils/haptics';
+import { detectGooglePixelAsync } from '../src/utils/pixelDevice';
 
 type GuestTab = 'signin' | 'signup' | 'lookup';
 type AccountTab = 'card' | 'edit' | 'lookup';
@@ -125,7 +126,22 @@ export default function ProfileScreen() {
     profile?.avatarDataUrl ?? null
   );
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pixelBadgeLabel, setPixelBadgeLabel] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState<boolean>(profile?.isPublic ?? true);
+
+  useEffect(() => {
+    let alive = true;
+    detectGooglePixelAsync()
+      .then((info) => {
+        if (alive && info.isPixel && info.claimed) {
+          setPixelBadgeLabel(info.modelLabel ?? 'Google Pixel');
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Handle availability indicator
   const [handleStatus, setHandleStatus] = useState<{
@@ -1131,6 +1147,13 @@ export default function ProfileScreen() {
                       {profile.homeCourse && (
                         <Text style={styles.cardSub}>{profile.homeCourse}</Text>
                       )}
+                      {pixelBadgeLabel && (
+                        <View style={styles.pixelFounderBadge}>
+                          <Text style={styles.pixelFounderBadgeText} numberOfLines={1}>
+                            PIXEL BAY FOUNDER · {pixelBadgeLabel.toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </View>
 
@@ -2024,6 +2047,22 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.monoBold,
     fontSize: 9.5,
     color: Colors.danger,
+    letterSpacing: 0.4,
+  },
+  pixelFounderBadge: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    backgroundColor: Colors.skyDim,
+    borderWidth: 1.5,
+    borderColor: '#4285F4',
+    borderRadius: 0,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  pixelFounderBadgeText: {
+    fontFamily: Fonts.monoBold,
+    fontSize: 8.5,
+    color: Colors.ink,
     letterSpacing: 0.4,
   },
 });

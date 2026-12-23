@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '../../src/components/BrandMark';
 import { CourseEditorModal } from '../../src/components/CourseEditorModal';
 import { InstallAppBanner } from '../../src/components/InstallAppBanner';
+import { PixelPerkCard } from '../../src/components/PixelPerkCard';
 import { PlayerAvatar } from '../../src/components/PlayerAvatar';
 import { ScoreBadge } from '../../src/components/ScoreBadge';
 import { SfBayWindStrip } from '../../src/components/SfBayWindStrip';
@@ -69,6 +70,7 @@ export default function PlayScreen() {
   const { profile } = useAuth();
 
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
+  const [pixelClaimed, setPixelClaimed] = useState(false);
   const [quickName, setQuickName] = useState(
     state.settings.primaryPlayerName === 'Alex' ? '' : state.settings.primaryPlayerName
   );
@@ -234,6 +236,11 @@ export default function PlayScreen() {
             <View style={styles.sfBadge}>
               <Text style={styles.sfBadgeText}>SF</Text>
             </View>
+            {pixelClaimed && (
+              <View style={styles.pixelMastBadge}>
+                <Text style={styles.pixelMastBadgeText}>PIXEL</Text>
+              </View>
+            )}
           </View>
           <View style={styles.mastheadActions}>
             <Pressable
@@ -272,6 +279,9 @@ export default function PlayScreen() {
 
         {/* Mobile PWA 1-Tap Install Banner (Web only) */}
         <InstallAppBanner />
+
+        {/* Google Pixel Bay Perks Card (Auto-detected Pixel or ?pixel=1 preview) */}
+        <PixelPerkCard onClaimed={() => setPixelClaimed(true)} />
 
         {/* CSV Handoff Auto-Import Confirmation Banner */}
         {importNotice && (
@@ -876,6 +886,20 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 10,
     letterSpacing: 0.6,
+  },
+  pixelMastBadge: {
+    backgroundColor: '#4285F4',
+    borderWidth: 1.5,
+    borderColor: Colors.ink,
+    borderRadius: 0,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+  },
+  pixelMastBadgeText: {
+    fontFamily: Fonts.monoBold,
+    color: Colors.surface,
+    fontSize: 8.5,
+    letterSpacing: 0.4,
   },
   transferBtn: {
     flexDirection: 'row',
