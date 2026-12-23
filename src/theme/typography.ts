@@ -4,6 +4,6 @@ export const Fonts = {
   sans: 'Inter_600SemiBold',
   sansMed: 'Inter_700Bold',
   sansBold: 'Inter_800ExtraBold',
-  mono: 'JetBrainsMono_700Bold',
+  mono: 'JetBrainsMono_800ExtraBold',
   monoBold: 'JetBrainsMono_800ExtraBold',
 } as const;

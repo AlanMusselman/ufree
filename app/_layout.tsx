@@ -3,7 +3,6 @@ import { Archivo_900Black } from '@expo-google-fonts/archivo/900Black';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
-import { JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono/700Bold';
 import { JetBrainsMono_800ExtraBold } from '@expo-google-fonts/jetbrains-mono/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -63,7 +62,6 @@ export default function RootLayout() {
     Inter_600SemiBold,
     Inter_700Bold,
     Inter_800ExtraBold,
-    JetBrainsMono_700Bold,
     JetBrainsMono_800ExtraBold,
   });
 
