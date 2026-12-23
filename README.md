@@ -2,7 +2,7 @@
 
 A 100% free, offline-first disc golf app built with **React Native**, **Expo (SDK 58)**, **Expo Router**, and **TypeScript** — designed in a razor-sharp **Daylight Fieldcraft Scorecard** aesthetic (`0px` corners) for crisp readability on the course.
 
-**Live Web App:** https://openflight-discgolf.web.app
+**Live Web App:** https://ufreediscgolf.com (app at `/app`)
 
 No subscriptions, no paywalls, no account required, no locked round history, and zero data lock-in.
 
@@ -33,9 +33,9 @@ npm.cmd run web       # Desktop/mobile browser preview
 
 ## Verify
 ```powershell
-npm.cmd test
+npm.cmd run test
 npm.cmd run typecheck
-npx.cmd expo export --platform web
+npm.cmd run build:site   # Builds unified / landing + /app Expo web app into dist-site/
 ```
 
 ## Optional Firebase Setup

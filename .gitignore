@@ -7,6 +7,7 @@ node_modules/
 .expo/
 dist/
 dist-gh/
+dist-site/
 web-build/
 expo-env.d.ts
 

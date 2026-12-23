@@ -45,7 +45,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "vitest run",
-    "typecheck": "node --stack-size=8192 node_modules/typescript/bin/tsc --noEmit"
+    "typecheck": "node --stack-size=8192 node_modules/typescript/bin/tsc --noEmit",
+    "build:site": "node scripts/build-web-site.js"
   },
   "private": true
 }

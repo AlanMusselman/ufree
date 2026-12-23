@@ -1,0 +1,23 @@
+{
+  "name": "uFree",
+  "short_name": "uFree",
+  "description": "100% free, offline-first disc golf scorecard, wind caddie, GPS rangefinder, bag lab, and live multiplayer app.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F0E6",
+  "theme_color": "#171C17",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    }
+  ]
+}

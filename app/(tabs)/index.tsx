@@ -54,8 +54,16 @@ const ONBOARDED_KEY = 'ufree:v1:onboarded';
 
 export default function PlayScreen() {
   const router = useRouter();
-  const { state, activeRound, startRound, saveCourse, deleteCourse, updateSettings } =
-    useOpenFlight();
+  const {
+    state,
+    activeRound,
+    importNotice,
+    dismissImportNotice,
+    startRound,
+    saveCourse,
+    deleteCourse,
+    updateSettings,
+  } = useOpenFlight();
   const { profile } = useAuth();
 
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
@@ -256,6 +264,21 @@ export default function PlayScreen() {
             </Pressable>
           </View>
         </View>
+
+        {/* CSV Handoff Auto-Import Confirmation Banner */}
+        {importNotice && (
+          <View style={styles.importNoticeBanner}>
+            <Text style={styles.importNoticeText}>{importNotice}</Text>
+            <Pressable
+              onPress={dismissImportNotice}
+              accessibilityLabel="Dismiss import notice"
+              hitSlop={8}
+              style={styles.importNoticeClose}
+            >
+              <X size={15} color={Colors.pine} strokeWidth={2.5} />
+            </Pressable>
+          </View>
+        )}
 
         {/* First-Time 1-Tap Welcome Hook Card */}
         {onboarded === false && state.rounds.length === 0 && !activeRound && (
@@ -1361,6 +1384,36 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     paddingVertical: 12,
     alignItems: 'center',
+  },
+  importNoticeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: Colors.pineDim,
+    borderWidth: 2,
+    borderColor: Colors.pine,
+    borderBottomWidth: 4,
+    borderRadius: 0,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  importNoticeText: {
+    flex: 1,
+    fontFamily: Fonts.sansBold,
+    fontSize: 12.5,
+    color: Colors.pine,
+    lineHeight: 17,
+  },
+  importNoticeClose: {
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.25,
+    borderColor: Colors.pine,
+    borderRadius: 0,
+    backgroundColor: Colors.surface,
   },
   welcomeCard: {
     backgroundColor: Colors.surface,

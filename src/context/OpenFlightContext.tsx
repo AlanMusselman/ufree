@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {
   createContext,
   useCallback,
@@ -10,7 +11,7 @@ import React, {
 import { createInitialState } from '../data/seedData';
 import { haversineDistanceFt } from '../engine/geoEngine';
 import { recalcPlayerScore } from '../engine/statsEngine';
-import { commitUFreeImport } from '../engine/ufreeCsv';
+import { commitUFreeImport, parseUFreeCsv } from '../engine/ufreeCsv';
 import { mergeBackupIntoLocalState } from '../engine/profileValidation';
 import {
   clearOpenFlightState,
@@ -44,10 +45,14 @@ export interface StartRoundInput {
   leagueId?: string;
 }
 
+export const PENDING_CSV_IMPORT_KEY = 'ufree:v1:pending_csv_import';
+
 interface OpenFlightContextValue {
   state: OpenFlightState;
   isLoaded: boolean;
   activeRound: Round | null;
+  importNotice: string | null;
+  dismissImportNotice: () => void;
   startRound: (input: StartRoundInput) => string | null;
   updateHoleScore: (roundId: string, playerName: string, holeNumber: number, strokes: number) => void;
   updateHolePar: (roundId: string, holeNumber: number, par: number) => void;
@@ -96,13 +101,69 @@ const OpenFlightContext = createContext<OpenFlightContextValue | null>(null);
 export const OpenFlightProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<OpenFlightState>(createInitialState);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const dismissImportNotice = useCallback(() => {
+    setImportNotice(null);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
-    loadOpenFlightState().then((loaded) => {
+    loadOpenFlightState().then(async (loaded) => {
       if (!mounted) return;
-      setState(loaded);
+      let nextState = loaded;
+      try {
+        const pendingRaw = await AsyncStorage.getItem(PENDING_CSV_IMPORT_KEY);
+        if (pendingRaw) {
+          await AsyncStorage.removeItem(PENDING_CSV_IMPORT_KEY);
+          const pending = JSON.parse(pendingRaw) as {
+            csv?: string;
+            playerName?: string;
+          };
+          if (pending && typeof pending.csv === 'string' && pending.csv.trim()) {
+            const preview = parseUFreeCsv(pending.csv, loaded.rounds);
+            if (preview.rounds.length > 0) {
+              const result = commitUFreeImport(preview, loaded.courses, loaded.rounds);
+              const nextPrimary =
+                pending.playerName?.trim() || loaded.settings.primaryPlayerName;
+              const nextPrimaryLower = nextPrimary.toLowerCase();
+              const mergedSaved = Array.from(
+                new Set([
+                  ...loaded.settings.savedPlayers,
+                  ...preview.discoveredPlayers.filter(
+                    (n) => n.toLowerCase() !== nextPrimaryLower
+                  ),
+                ])
+              ).slice(0, 32);
+              nextState = {
+                ...loaded,
+                settings: {
+                  ...loaded.settings,
+                  primaryPlayerName: nextPrimary,
+                  savedPlayers: mergedSaved,
+                },
+                courses: result.courses,
+                rounds: result.rounds,
+              };
+              await saveOpenFlightState(nextState);
+              if (mounted) {
+                setImportNotice(
+                  `Imported ${result.addedRounds} round(s) and ${result.addedCourses} course(s) from your CSV.`
+                );
+              }
+            } else if (preview.skippedDuplicates > 0 && mounted) {
+              setImportNotice(
+                `All ${preview.skippedDuplicates} round(s) from your CSV are already in uFree.`
+              );
+            }
+          }
+        }
+      } catch {
+        // Ignore malformed pending handoff payload
+      }
+      if (!mounted) return;
+      setState(nextState);
       setIsLoaded(true);
     });
     return () => {
@@ -674,6 +735,8 @@ export const OpenFlightProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       state,
       isLoaded,
       activeRound,
+      importNotice,
+      dismissImportNotice,
       startRound,
       updateHoleScore,
       updateHolePar,
@@ -708,6 +771,8 @@ export const OpenFlightProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       state,
       isLoaded,
       activeRound,
+      importNotice,
+      dismissImportNotice,
       startRound,
       updateHoleScore,
       updateHolePar,

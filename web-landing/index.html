@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>uFree — Free Forever Disc Golf Scorecard, Stats &amp; CSV Switcher</title>
+  <meta name="description" content="Switch your disc golf rounds in 10 seconds. Unlimited round history, Tour Strokes Gained, Live Wind Caddie, GPS Maps, Bag Lab, and Live Multi-Phone Scorecards — $0 forever." />
+  <meta name="theme-color" content="#171C17" />
+  <link rel="canonical" href="https://ufreediscgolf.com/" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ufreediscgolf.com/" />
+  <meta property="og:title" content="uFree — Your Rounds. Your Stats. $0 Forever." />
+  <meta property="og:description" content="Drop your scorecard CSV to switch in 10 seconds. Zero paywalls, zero ads, 100% offline-first disc golf scorecard & field lab." />
+  <meta property="og:image" content="https://ufreediscgolf.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="uFree — Your Rounds. Your Stats. $0 Forever." />
+  <meta name="twitter:description" content="100% free disc golf scorecard, Strokes Gained, Wind Caddie, GPS rangefinder, and live multiplayer rooms." />
+  <meta name="twitter:image" content="https://ufreediscgolf.com/og-card.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #F4F0E6;
+      --surface: #FCF9F2;
+      --elevated: #ECE6D8;
+      --ink: #171C17;
+      --text: #1E241E;
+      --muted: #5C655B;
+      --border: #C9C1B0;
+      --accent: #C94A1E;
+      --accent-dim: #F7E1D7;
+      --pine: #1F5139;
+      --pine-dim: #DCEAE2;
+      --gold: #A66B14;
+      --gold-dim: #F5E8CE;
+      --slate: #2A5570;
+      --danger: #B3322A;
+      --danger-dim: #F4DCD9;
+      --font-display: 'Barlow Condensed', Impact, sans-serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(23, 28, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 28, 23, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 30px;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-link {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.7px;
+      color: var(--ink);
+      padding: 6px 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-link:hover {
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      border-bottom-width: 4px;
+      border-right-width: 3px;
+      padding: 12px 18px;
+      transition: transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--surface);
+    }
+
+    .btn-pine {
+      background: var(--pine);
+      color: var(--surface);
+    }
+
+    .btn-surface {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 11px;
+      border-bottom-width: 3px;
+      border-right-width: 2px;
+    }
+
+    .btn-lg {
+      padding: 15px 24px;
+      font-size: 13px;
+      border-bottom-width: 5px;
+      border-right-width: 3.5px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      background: var(--surface);
+      border-top: 2px solid var(--ink);
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.7px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .mobile-drawer a.mobile-cta {
+      background: var(--accent);
+      color: var(--surface);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 36px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-top: 6px solid var(--accent);
+      border-bottom-width: 6px;
+      border-right-width: 4px;
+      padding: 36px 34px 32px;
+      position: relative;
+    }
+
+    .reg-tick {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--accent);
+      pointer-events: none;
+    }
+    .reg-tr { top: 10px; right: 10px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+    .reg-bl { bottom: 10px; left: 10px; border-bottom: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.9px;
+      color: var(--pine);
+      background: var(--pine-dim);
+      border: 1.5px solid var(--pine);
+      padding: 5px 10px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(46px, 8vw, 84px);
+      line-height: 0.94;
+      letter-spacing: 0.5px;
+      color: var(--ink);
+      margin: 0 0 18px;
+      text-transform: uppercase;
+    }
+
+    .hero-accent {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.52;
+      color: #353D35;
+      max-width: 690px;
+      margin: 0 0 26px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .ticker-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 2px solid var(--ink);
+      background: var(--bg);
+    }
+
+    .ticker-cell {
+      padding: 14px 12px;
+      border-right: 1.5px solid var(--ink);
+      text-align: center;
+    }
+
+    .ticker-cell:last-child {
+      border-right: none;
+    }
+
+    .ticker-val {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .ticker-lbl {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 46px 0;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .sec-index {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(34px, 5vw, 48px);
+      line-height: 0.98;
+      letter-spacing: 0.4px;
+      color: var(--ink);
+      margin: 0;
+      text-transform: uppercase;
+    }
+
+    .sec-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0;
+    }
+
+    /* Switcher Grid */
+    .switcher-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-bottom-width: 5px;
+      border-right-width: 3px;
+      padding: 22px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--ink);
+      background: var(--bg);
+      padding: 28px 20px;
+      text-align: center;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .dropzone.dragover {
+      background: var(--pine-dim);
+      border-color: var(--pine);
+      border-style: solid;
+    }
+
+    .drop-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      color: var(--ink);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .drop-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .drop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .paste-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--border);
+    }
+
+    .paste-box.open {
+      display: block;
+    }
+
+    .paste-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 10px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+
+    .privacy-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--pine);
+      font-weight: 700;
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--danger);
+      background: var(--danger-dim);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    .preview-box {
+      display: none;
+      margin-top: 16px;
+      border: 2px solid var(--pine);
+      background: var(--pine-dim);
+      padding: 16px;
+    }
+
+    .preview-box.show {
+      display: block;
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-badge {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      color: var(--pine);
+    }
+
+    .preview-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      margin-bottom: 14px;
+    }
+
+    .pm-cell {
+      padding: 10px 8px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .pm-cell:last-child {
+      border-right: none;
+    }
+
+    .pm-val {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .pm-lbl {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .player-pick-label {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .player-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .p-chip {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 6px 11px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .p-chip.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    /* Steps Ledger */
+    .step-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-item:first-of-type {
+      padding-top: 6px;
+    }
+
+    .step-item:last-of-type {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .step-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 0.9;
+      color: var(--accent);
+      min-width: 34px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Comparison Ledger */
+    .table-scroll {
+      overflow-x: auto;
+      border: 2px solid var(--ink);
+      border-bottom-width: 5px;
+      border-right-width: 3px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: var(--surface);
+      border-right: 1px solid rgba(255,255,255,0.16);
+    }
+
+    th.col-ufree {
+      background: var(--pine);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.feat {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    td.feat span {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.5px;
+      padding: 4px 8px;
+      border: 1.5px solid;
+      white-space: nowrap;
+    }
+
+    .stamp-free {
+      color: var(--pine);
+      background: var(--pine-dim);
+      border-color: var(--pine);
+    }
+
+    .stamp-paid {
+      color: var(--danger);
+      background: var(--danger-dim);
+      border-color: var(--danger);
+    }
+
+    .stamp-limit {
+      color: var(--gold);
+      background: var(--gold-dim);
+      border-color: var(--gold);
+    }
+
+    /* Club Kit Grid */
+    .club-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .club-card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-bottom-width: 5px;
+      border-right-width: 3px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .club-kicker {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+    }
+
+    .club-card h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      margin: 0;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .club-card p {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .share-snippet {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 11px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .qr-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      flex: 1;
+    }
+
+    .qr-box {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      padding: 4px;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .pwa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .pwa-row {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .pwa-row strong {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Footer CTA */
+    .final-cta {
+      padding: 44px 0;
+      background: var(--ink);
+      color: var(--surface);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .final-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .final-cta h2 {
+      color: var(--surface);
+    }
+
+    .final-cta p {
+      color: #C9C1B0;
+      margin: 6px 0 0;
+      font-size: 14.5px;
+    }
+
+    .final-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .final-cta .btn-surface {
+      border-color: var(--surface);
+    }
+
+    footer {
+      background: var(--bg);
+      padding: 20px 0 28px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    /* Dedicated Print Poster (visible only when printing) */
+    #print-poster {
+      display: none;
+    }
+
+    @media print {
+      body { background: #FFFFFF; background-image: none; }
+      body > *:not(#print-poster) { display: none !important; }
+      #print-poster {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 48px 36px;
+        border: 8px solid #171C17;
+        margin: 24px;
+        min-height: 90vh;
+        gap: 22px;
+      }
+      #print-poster .poster-kicker {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 2px;
+        color: #1F5139;
+        border: 3px solid #1F5139;
+        padding: 8px 18px;
+      }
+      #print-poster h1 {
+        font-family: var(--font-display);
+        font-size: 96px;
+        margin: 0;
+        line-height: 0.9;
+      }
+      #print-poster .poster-sub {
+        font-size: 26px;
+        font-weight: 700;
+        max-width: 600px;
+      }
+      #print-poster .poster-qr {
+        width: 340px;
+        height: 340px;
+        border: 6px solid #171C17;
+        padding: 16px;
+      }
+      #print-poster .poster-qr svg {
+        width: 100%;
+        height: 100%;
+      }
+      #print-poster .poster-url {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 32px;
+        color: #C94A1E;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .switcher-grid { grid-template-columns: 1fr; }
+      .club-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .hero { padding: 22px 0 24px; }
+      .hero-card { padding: 24px 18px 20px; }
+      .ticker-strip { grid-template-columns: repeat(2, 1fr); }
+      .ticker-cell:nth-child(2) { border-right: none; }
+      .ticker-cell:nth-child(1),
+      .ticker-cell:nth-child(2) { border-bottom: 1.5px solid var(--ink); }
+      .preview-metrics { grid-template-columns: repeat(2, 1fr); }
+      .pm-cell:nth-child(2) { border-right: none; }
+      .pm-cell:nth-child(1),
+      .pm-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .hero-ctas .btn { width: 100%; }
+      .section { padding: 32px 0; }
+      .final-btns .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="uFree Home">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" fill="#FCF9F2" stroke="#171C17" stroke-width="2.5" />
+          <path d="M23 10V27" stroke="#171C17" stroke-width="2.2" />
+          <rect x="16" y="8" width="14" height="4" fill="#1F5139" stroke="#171C17" stroke-width="1.4" />
+          <path d="M17.5 19H28.5L26.5 22.5H19.5Z" stroke="#171C17" stroke-width="1.8" fill="none" />
+          <path d="M6 25C10 13 16 18 22.5 14" stroke="#C94A1E" stroke-width="2.8" fill="none" />
+          <circle cx="22.5" cy="14" r="2.6" fill="#C94A1E" stroke="#171C17" stroke-width="1.2" />
+        </svg>
+        <span>uFree</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="#switch">SWITCH IN 10s</a>
+        <a class="nav-link" href="#compare">COMPARE</a>
+        <a class="nav-link" href="#clubs">CLUB KIT</a>
+        <a class="btn btn-primary btn-sm" href="/app">
+          LAUNCH APP
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle Menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#switch">SWITCH IN 10s</a>
+      <a href="#compare">COMPARE</a>
+      <a href="#clubs">CLUB KIT</a>
+      <a href="/app/profile">FREE PROFILE</a>
+      <a class="mobile-cta" href="/app">LAUNCH APP</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-card">
+          <div class="reg-tick reg-tr"></div>
+          <div class="reg-tick reg-bl"></div>
+
+          <div class="eyebrow">100% FREE FOREVER &middot; ZERO PAYWALLS &middot; OFFLINE FIRST</div>
+          <h1>YOUR ROUNDS.<br />YOUR STATS.<br /><span class="hero-accent">$0 FOREVER.</span></h1>
+          <p class="hero-sub">
+            Keep every round, every course, Tour Strokes Gained, Live Wind Caddie, GPS Maps, and multi-phone scorecards — without paying $30/year to rent your own disc golf history.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="#switch">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+              DROP CSV &amp; SWITCH IN 10s
+            </a>
+            <a class="btn btn-surface btn-lg" href="/app">
+              PLAY NOW &mdash; NO LOGIN
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+
+          <div class="ticker-strip">
+            <div class="ticker-cell">
+              <div class="ticker-val">$0 / YR</div>
+              <div class="ticker-lbl">FOREVER FREE</div>
+            </div>
+            <div class="ticker-cell">
+              <div class="ticker-val">UNLIMITED</div>
+              <div class="ticker-lbl">ROUND HISTORY</div>
+            </div>
+            <div class="ticker-cell">
+              <div class="ticker-val">0 ADS</div>
+              <div class="ticker-lbl">ZERO TRACKERS</div>
+            </div>
+            <div class="ticker-cell">
+              <div class="ticker-val">100%</div>
+              <div class="ticker-lbl">OFFLINE READY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 01: 10-Second CSV Switcher -->
+    <section class="section" id="switch">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="sec-index">01 &mdash; 10-SECOND SCORECARD SWITCHER</div>
+            <h2>BRING EVERY ROUND WITH YOU</h2>
+          </div>
+          <p class="sec-desc">
+            Your scorecard history belongs to you. Drop any standard scorecard CSV below and jump straight into uFree with every course, rating, and round loaded.
+          </p>
+        </div>
+
+        <div class="switcher-grid">
+          <div class="panel">
+            <div class="dropzone" id="dropzone">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#171C17" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6v20h12V8z"/><path d="M14 2v6h6M8 14h8M8 18h5"/>
+              </svg>
+              <div class="drop-title">DROP YOUR SCORECARD CSV</div>
+              <p class="drop-sub">Standard CSV format with PlayerName, CourseName, LayoutName, StartDate, Hole1&ndash;Hole18.</p>
+
+              <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" hidden />
+              <div class="drop-actions">
+                <button class="btn btn-primary" type="button" id="pickFileBtn">CHOOSE CSV FILE</button>
+                <button class="btn btn-surface" type="button" id="togglePasteBtn">PASTE CSV</button>
+                <button class="btn btn-ink" type="button" id="loadSampleBtn">TRY 12-ROUND SAMPLE</button>
+              </div>
+            </div>
+
+            <div class="paste-box" id="pasteBox">
+              <textarea class="paste-textarea" id="pasteTextarea" placeholder="PlayerName,CourseName,LayoutName,StartDate,EndDate,Total,+/-,RoundRating,Hole1,..."></textarea>
+              <button class="btn btn-pine btn-sm" type="button" id="parsePasteBtn">PARSE PASTED CSV</button>
+            </div>
+
+            <div class="privacy-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              100% PRIVATE: PARSED LOCALLY IN YOUR BROWSER. NOTHING IS UPLOADED.
+            </div>
+
+            <div class="error-banner" id="csvError"></div>
+
+            <div class="preview-box" id="previewBox">
+              <div class="preview-top">
+                <span class="preview-badge" id="previewLabel">READY TO IMPORT</span>
+                <button class="btn btn-surface btn-sm" type="button" id="clearPreviewBtn">CLEAR</button>
+              </div>
+
+              <div class="preview-metrics">
+                <div class="pm-cell">
+                  <div class="pm-val" id="pmRounds">0</div>
+                  <div class="pm-lbl">ROUNDS READY</div>
+                </div>
+                <div class="pm-cell">
+                  <div class="pm-val" id="pmCourses">0</div>
+                  <div class="pm-lbl">COURSES FOUND</div>
+                </div>
+                <div class="pm-cell">
+                  <div class="pm-val" id="pmBest">--</div>
+                  <div class="pm-lbl">BEST SCORE</div>
+                </div>
+                <div class="pm-cell">
+                  <div class="pm-val">$30/YR</div>
+                  <div class="pm-lbl">EST. SAVINGS</div>
+                </div>
+              </div>
+
+              <div class="player-pick-label">SELECT YOUR PLAYER NAME</div>
+              <div class="player-chips" id="playerChips"></div>
+
+              <button class="btn btn-pine btn-lg" type="button" id="importLaunchBtn" style="width:100%;">
+                IMPORT ALL ROUNDS &amp; OPEN uFree
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-index">HOW TO SWITCH</div>
+            <div class="step-item">
+              <div class="step-num">01</div>
+              <div>
+                <div class="step-title">Export your scorecards</div>
+                <div class="step-desc">Save your round history as a standard CSV file to your phone or computer.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">02</div>
+              <div>
+                <div class="step-title">Drop the file here</div>
+                <div class="step-desc">Your browser reads every round, course layout, par row, and rating locally — zero upload required.</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">03</div>
+              <div>
+                <div class="step-title">Launch uFree loaded</div>
+                <div class="step-desc">Every round, career chart, Strokes Gained readout, and personal record appears the moment uFree opens.</div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px; padding-top:14px; border-top:1.5px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+              <a class="btn btn-surface" href="/app/profile" style="width:100%;">1-TAP FREE PROFILE</a>
+              <a class="btn btn-surface" href="/app" style="width:100%;">SKIP &amp; START FRESH</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: Feature Comparison Ledger -->
+    <section class="section" id="compare">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="sec-index">02 &mdash; SIDE-BY-SIDE LEDGER</div>
+            <h2>EVERYTHING UNLOCKED AT $0</h2>
+          </div>
+          <p class="sec-desc">
+            Local-first storage, open public maps, and live weather APIs eliminate recurring toll fees — so every feature stays free for the whole community.
+          </p>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th class="col-ufree">uFree ($0 Forever)</th>
+                <th>Paid Scorecard Apps ($30+/yr)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="feat">Unlimited Round History &amp; Ratings<span>Never locked or capped at 10 recent rounds</span></td>
+                <td><span class="stamp stamp-free">FREE UNLIMITED</span></td>
+                <td><span class="stamp stamp-paid">PAYWALLED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Tour Strokes Gained vs. Division<span>850 REC / 900 INT / 950 ADV / 1000 MPO splits</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-paid">PAYWALLED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Live Wind &amp; Plays-Like Smart Caddie<span>Compass dial, plays-like delta &amp; disc stability cue</span></td>
+                <td><span class="stamp stamp-free">FREE + OFFLINE</span></td>
+                <td><span class="stamp stamp-limit">LIMITED / PAID</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Hole-by-Hole GPS Maps &amp; Pin Rangefinder<span>Satellite, street &amp; offline topo grid with tee/basket pins</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-paid">PAYWALLED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Live Multi-Phone Scorecard Rooms<span>6-character join code, QR broadcast &amp; open co-scoring</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-limit">REQUIRES PRO</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Course Traffic &amp; Pin Conditions Board<span>Crowdsourced wait times, ground state &amp; pin positions</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-limit">PARTIAL</span></td>
+              </tr>
+              <tr>
+                <td class="feat">75+ Mold Bag Lab &amp; Arm-Speed Diagnostics<span>Mirrored flight chart, overlap audit &amp; wear physics</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-paid">PAYWALLED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Pro Putting Games (JYLY &amp; Circle Ladder)<span>0&ndash;1000 JYLY, 15&prime;&ndash;40&prime; ladder &amp; distance mastery</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-limit">BASIC ONLY</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Clubs, Leagues &amp; Auto Bag-Tag Swaps<span>Tags, 80% handicaps, points &amp; stroke standings</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-paid">PAID TIER</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Offline QR Scorecard &amp; Course Pack Handoff<span>Share rounds &amp; full mapped courses with zero cell signal</span></td>
+                <td><span class="stamp stamp-free">FREE INCLUDED</span></td>
+                <td><span class="stamp stamp-paid">NOT OFFERED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">Photo Profile &amp; Cloud Backup Snapshot<span>1-tap Google or 3-field Email signup, email always private</span></td>
+                <td><span class="stamp stamp-free">FREE OPTIONAL</span></td>
+                <td><span class="stamp stamp-paid">ACCOUNT FORCED</span></td>
+              </tr>
+              <tr>
+                <td class="feat">100% CSV &amp; JSON Data Ownership<span>One-click full export &amp; restore with zero lock-in</span></td>
+                <td><span class="stamp stamp-free">OPEN FOREVER</span></td>
+                <td><span class="stamp stamp-limit">RESTRICTED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Community & Club Switch Kit -->
+    <section class="section" id="clubs">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="sec-index">03 &mdash; COMMUNITY &amp; CLUB SWITCH KIT</div>
+            <h2>MOVE YOUR WHOLE LEAGUE</h2>
+          </div>
+          <p class="sec-desc">
+            Help your local club, tag ladder, and weekend cardmates keep their stats free forever with ready-to-share links and a printable Tee-1 poster.
+          </p>
+        </div>
+
+        <div class="club-grid">
+          <div class="club-card">
+            <div class="club-kicker">GROUP CHATS &amp; DISCORD</div>
+            <h3>COPY SWITCH POST</h3>
+            <p>Share straight to your local disc golf Facebook group, club chat, or league thread.</p>
+            <div class="share-snippet" id="clubPostText">Our club is switching to uFree — a 100% free, offline-first disc golf scorecard app with unlimited history, Strokes Gained, wind caddie, GPS maps, bag tags, and live multi-phone scorecards. Drop your CSV to bring every round in 10 seconds: https://ufreediscgolf.com</div>
+            <button class="btn btn-primary" type="button" id="copyClubBtn">COPY CLUB POST</button>
+          </div>
+
+          <div class="club-card">
+            <div class="club-kicker">COURSE BULLETIN BOARD</div>
+            <h3>TEE-1 QR POSTER</h3>
+            <p>Print a razor-sharp black-and-white flyer for Hole 1 so cardmates scan and tee off immediately.</p>
+            <div class="qr-preview">
+              <div class="qr-box">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#FCF9F2" d="M0 0h27v27H0z"/><path stroke="#171C17" d="M1 1.5h7m4 0h2m3 0h1m1 0h7M1 2.5h1m5 0h1m3 0h1m1 0h5m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h5m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h5m1 0h5M6 10.5h1m2 0h1m1 0h4m2 0h1m2 0h1m3 0h1M1 11.5h1m3 0h5m1 0h1m3 0h6m1 0h1m1 0h2M3 12.5h1m1 0h1m2 0h2m1 0h1m4 0h1m3 0h1m4 0h1M2 13.5h3m2 0h2m2 0h1m1 0h3m2 0h4m1 0h3M1 14.5h4m4 0h3m5 0h2m1 0h1m1 0h1m1 0h1M1 15.5h1m1 0h3m1 0h4m1 0h5m2 0h4m1 0h2M1 16.5h1m2 0h1m5 0h1m1 0h1m3 0h2m2 0h2m3 0h1M1 17.5h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h6m1 0h1M9 18.5h1m1 0h1m1 0h2m1 0h2m3 0h2M1 19.5h7m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 20.5h1m5 0h1m1 0h1m7 0h1m3 0h2m1 0h2M1 21.5h1m1 0h3m1 0h1m1 0h1m2 0h10m1 0h1M1 22.5h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h5M1 23.5h1m1 0h3m1 0h1m1 0h3m2 0h1m7 0h2m1 0h1M1 24.5h1m5 0h1m2 0h1m1 0h1m2 0h8m2 0h1M1 25.5h7m1 0h1m1 0h5m2 0h8"/></svg>
+              </div>
+              <div class="qr-meta">SCAN TO PLAY FREE<br />ufreediscgolf.com<br /><br />OFFLINE READY<br />NO APP STORE WAIT</div>
+            </div>
+            <button class="btn btn-surface" type="button" id="printPosterBtn">PRINT TEE-1 QR POSTER</button>
+          </div>
+
+          <div class="club-card">
+            <div class="club-kicker">HOME SCREEN INSTALL</div>
+            <h3>ADD TO YOUR PHONE</h3>
+            <p>Install uFree as a full-screen offline app straight from your mobile browser — zero store download.</p>
+            <div class="pwa-list">
+              <div class="pwa-row">
+                <strong>IPHONE (SAFARI)</strong>
+                Tap Share &rarr; Add to Home Screen &rarr; Add.
+              </div>
+              <div class="pwa-row">
+                <strong>ANDROID (CHROME)</strong>
+                Tap Menu (&vellip;) &rarr; Install App / Add to Home Screen.
+              </div>
+            </div>
+            <a class="btn btn-pine" href="/app">OPEN WEB APP</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="final-cta">
+      <div class="wrap final-inner">
+        <div>
+          <h2>READY TO PLAY FOR FREE?</h2>
+          <p>No card required. No trial countdown. Open source and free forever.</p>
+        </div>
+        <div class="final-btns">
+          <a class="btn btn-primary btn-lg" href="/app">OPEN uFree APP</a>
+          <a class="btn btn-surface btn-lg" href="/app/profile">1-TAP FREE PROFILE</a>
+          <a class="btn btn-surface btn-lg" href="https://github.com/AlanMusselman/ufree" target="_blank" rel="noopener">GITHUB SOURCE</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>uFree &middot; Free Forever Disc Golf Scorecard &amp; Field Lab</span>
+      <div class="footer-links">
+        <a href="#switch">Switch CSV</a>
+        <a href="#compare">Compare</a>
+        <a href="#clubs">Club Kit</a>
+        <a href="/app">Launch App</a>
+        <a href="https://github.com/AlanMusselman/ufree" target="_blank" rel="noopener">Open Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Printable Tee-1 QR Flyer -->
+  <div id="print-poster" aria-hidden="true">
+    <div class="poster-kicker">100% FREE FOREVER &middot; NO PAYWALLS &middot; NO ADS</div>
+    <h1>uFree</h1>
+    <div class="poster-sub">Free Disc Golf Scorecard, GPS Rangefinder, Wind Caddie &amp; Strokes Gained</div>
+    <div class="poster-qr">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#FCF9F2" d="M0 0h27v27H0z"/><path stroke="#171C17" d="M1 1.5h7m4 0h2m3 0h1m1 0h7M1 2.5h1m5 0h1m3 0h1m1 0h5m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h5m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h5m1 0h5M6 10.5h1m2 0h1m1 0h4m2 0h1m2 0h1m3 0h1M1 11.5h1m3 0h5m1 0h1m3 0h6m1 0h1m1 0h2M3 12.5h1m1 0h1m2 0h2m1 0h1m4 0h1m3 0h1m4 0h1M2 13.5h3m2 0h2m2 0h1m1 0h3m2 0h4m1 0h3M1 14.5h4m4 0h3m5 0h2m1 0h1m1 0h1m1 0h1M1 15.5h1m1 0h3m1 0h4m1 0h5m2 0h4m1 0h2M1 16.5h1m2 0h1m5 0h1m1 0h1m3 0h2m2 0h2m3 0h1M1 17.5h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h6m1 0h1M9 18.5h1m1 0h1m1 0h2m1 0h2m3 0h2M1 19.5h7m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 20.5h1m5 0h1m1 0h1m7 0h1m3 0h2m1 0h2M1 21.5h1m1 0h3m1 0h1m1 0h1m2 0h10m1 0h1M1 22.5h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h5M1 23.5h1m1 0h3m1 0h1m1 0h3m2 0h1m7 0h2m1 0h1M1 24.5h1m5 0h1m2 0h1m1 0h1m2 0h8m2 0h1M1 25.5h7m1 0h1m1 0h5m2 0h8"/></svg>
+    </div>
+    <div class="poster-url">ufreediscgolf.com</div>
+    <div style="font-family:var(--font-mono); font-size:18px;">Scan &bull; Score in 1 Tap &bull; Bring Your CSV History in 10 Seconds</div>
+  </div>
+
+  <script>
+    (function () {
+      var SAMPLE_CSV = [
+        'PlayerName,CourseName,LayoutName,StartDate,EndDate,Total,+/-,RoundRating,Hole1,Hole2,Hole3,Hole4,Hole5,Hole6,Hole7,Hole8,Hole9,Hole10,Hole11,Hole12,Hole13,Hole14,Hole15,Hole16,Hole17,Hole18',
+        'Par,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-09-02 0830,2026-09-02 1055,56,,,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,4,3',
+        'Alex,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-09-02 0830,2026-09-02 1055,61,+5,863,3,4,3,3,4,3,5,3,3,4,3,4,3,3,3,3,4,3',
+        'Jordan,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-09-02 0830,2026-09-02 1055,63,+7,844,4,3,4,3,3,4,4,4,3,4,3,3,4,3,4,3,4,3',
+        'Par,Golden Gate Park DGC,Main,2026-09-08 1645,2026-09-08 1840,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Golden Gate Park DGC,Main,2026-09-08 1645,2026-09-08 1840,57,+3,882,3,3,3,4,2,3,3,4,3,3,3,4,3,3,3,3,3,4',
+        'Sam,Golden Gate Park DGC,Main,2026-09-08 1645,2026-09-08 1840,59,+5,863,4,3,3,3,3,3,4,3,3,3,4,3,3,3,4,3,3,4',
+        'Par,Morley Field,Quick 9,2026-09-14 0730,2026-09-14 0820,27,,,3,3,3,3,3,3,3,3,3,,,,,,,,,',
+        'Alex,Morley Field,Quick 9,2026-09-14 0730,2026-09-14 0820,28,+1,891,3,3,3,3,4,2,3,4,3,,,,,,,,,',
+        'Par,Golden Gate Park DGC,Main,2026-09-20 0910,2026-09-20 1110,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Golden Gate Park DGC,Main,2026-09-20 0910,2026-09-20 1110,55,+1,901,3,3,2,3,3,3,4,3,3,3,3,4,2,3,3,3,3,4',
+        'Jordan,Golden Gate Park DGC,Main,2026-09-20 0910,2026-09-20 1110,56,+2,891,3,4,3,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3',
+        'Par,Morley Field,Main,2026-09-27 1000,2026-09-27 1215,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Morley Field,Main,2026-09-27 1000,2026-09-27 1215,56,+2,891,3,3,3,4,3,2,4,3,3,3,4,3,3,2,3,3,4,3',
+        'Par,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-10-04 0815,2026-10-04 1045,56,,,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,4,3',
+        'Alex,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-10-04 0815,2026-10-04 1045,58,+2,891,3,3,3,3,3,3,4,4,2,3,3,4,3,3,4,3,4,3',
+        'Par,Golden Gate Park DGC,Main,2026-10-11 0900,2026-10-11 1105,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Golden Gate Park DGC,Main,2026-10-11 0900,2026-10-11 1105,53,-1,920,3,3,2,3,2,3,3,3,3,4,3,3,3,3,3,2,3,4',
+        'Jordan,Golden Gate Park DGC,Main,2026-10-11 0900,2026-10-11 1105,55,+1,901,3,3,3,3,3,3,3,3,3,3,3,4,3,3,3,3,3,3',
+        'Par,Morley Field,Quick 9,2026-10-18 1530,2026-10-18 1620,27,,,3,3,3,3,3,3,3,3,3,,,,,,,,,',
+        'Alex,Morley Field,Quick 9,2026-10-18 1530,2026-10-18 1620,26,-1,929,3,3,2,3,3,2,3,4,3,,,,,,,,,',
+        'Par,Golden Gate Park DGC,Main,2026-10-26 0845,2026-10-26 1050,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Golden Gate Park DGC,Main,2026-10-26 0845,2026-10-26 1050,52,-2,929,2,3,3,3,2,3,3,3,3,3,2,3,3,3,4,3,3,3',
+        'Sam,Golden Gate Park DGC,Main,2026-10-26 0845,2026-10-26 1050,54,0,910,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Par,Morley Field,Main,2026-11-03 0930,2026-11-03 1140,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Morley Field,Main,2026-11-03 0930,2026-11-03 1140,53,-1,920,3,3,2,3,3,2,3,3,3,3,4,3,3,2,3,3,3,4',
+        'Par,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-11-12 0830,2026-11-12 1055,56,,,3,3,3,3,3,3,4,3,3,3,3,3,3,3,3,3,4,3',
+        'Alex,"DeLaveaga, Santa Cruz",18-Hole Classic,2026-11-12 0830,2026-11-12 1055,55,-1,920,3,3,2,3,3,3,4,3,3,3,2,4,3,3,3,3,4,3',
+        'Par,Golden Gate Park DGC,Main,2026-11-22 0900,2026-11-22 1100,54,,,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Alex,Golden Gate Park DGC,Main,2026-11-22 0900,2026-11-22 1100,51,-3,939,2,3,2,3,2,3,3,3,3,3,3,3,3,3,3,3,3,3',
+        'Jordan,Golden Gate Park DGC,Main,2026-11-22 0900,2026-11-22 1100,54,0,910,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3'
+      ].join('\n');
+
+      // Mobile drawer
+      var menuToggle = document.getElementById('menuToggle');
+      var mobileDrawer = document.getElementById('mobileDrawer');
+      menuToggle.addEventListener('click', function () {
+        var isOpen = mobileDrawer.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(mobileDrawer.querySelectorAll('a'), function (a) {
+        a.addEventListener('click', function () {
+          mobileDrawer.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // RFC-4180 CSV parser (100% client-side)
+      function parseCsvRows(text) {
+        var rows = [];
+        var row = [];
+        var field = '';
+        var inQuotes = false;
+        var clean = text.replace(/^\uFEFF/, '');
+        for (var i = 0; i < clean.length; i++) {
+          var ch = clean[i];
+          if (inQuotes) {
+            if (ch === '"' && clean[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && clean[i + 1] === '\n') i++;
+              row.push(field);
+              if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        row.push(field);
+        if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
+        return rows;
+      }
+
+      var stagedCsv = '';
+      var selectedPlayer = '';
+      var errEl = document.getElementById('csvError');
+      var previewBox = document.getElementById('previewBox');
+      var playerChips = document.getElementById('playerChips');
+
+      function showErr(msg) {
+        errEl.textContent = msg;
+        errEl.classList.add('show');
+        previewBox.classList.remove('show');
+      }
+
+      function clearErr() {
+        errEl.textContent = '';
+        errEl.classList.remove('show');
+      }
+
+      function analyzeAndStage(raw, label) {
+        clearErr();
+        var rows = parseCsvRows(raw);
+        if (rows.length < 2) {
+          showErr('No scorecard rows detected. Make sure your CSV has a header row and at least one round.');
+          return;
+        }
+        var header = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+        var idxPlayer = header.indexOf('playername');
+        var idxCourse = header.indexOf('coursename');
+        var idxLayout = header.indexOf('layoutname');
+        var idxStart = header.indexOf('startdate');
+        var idxRel = header.indexOf('+/-');
+        if (idxPlayer === -1 || idxCourse === -1) {
+          showErr('Missing PlayerName or CourseName columns in CSV header.');
+          return;
+        }
+
+        var roundKeys = {};
+        var courses = {};
+        var playerCounts = {};
+        var bestRel = null;
+
+        for (var r = 1; r < rows.length; r++) {
+          var cols = rows[r];
+          var name = (cols[idxPlayer] || '').trim();
+          var course = (cols[idxCourse] || '').trim();
+          var layout = idxLayout >= 0 ? (cols[idxLayout] || '').trim() : 'Main';
+          var start = idxStart >= 0 ? (cols[idxStart] || '').trim() : String(r);
+          if (!name || !course) continue;
+          if (name.toLowerCase() === 'par') continue;
+
+          var rk = course.toLowerCase() + '|' + layout.toLowerCase() + '|' + start;
+          roundKeys[rk] = true;
+          courses[course.toLowerCase()] = true;
+          playerCounts[name] = (playerCounts[name] || 0) + 1;
+
+          if (idxRel >= 0) {
+            var relRaw = (cols[idxRel] || '').trim();
+            if (relRaw) {
+              var relVal = relRaw.toUpperCase() === 'E' ? 0 : parseInt(relRaw, 10);
+              if (!isNaN(relVal) && (bestRel === null || relVal < bestRel)) {
+                bestRel = relVal;
+              }
+            }
+          }
+        }
+
+        var players = Object.keys(playerCounts).sort(function (a, b) {
+          return playerCounts[b] - playerCounts[a];
+        });
+        var roundTotal = Object.keys(roundKeys).length;
+        var courseTotal = Object.keys(courses).length;
+        if (roundTotal === 0 || players.length === 0) {
+          showErr('No player rounds found in this CSV.');
+          return;
+        }
+
+        stagedCsv = raw;
+        selectedPlayer = players[0];
+        document.getElementById('previewLabel').textContent = 'READY FROM ' + label.toUpperCase();
+        document.getElementById('pmRounds').textContent = String(roundTotal);
+        document.getElementById('pmCourses').textContent = String(courseTotal);
+        document.getElementById('pmBest').textContent =
+          bestRel === null ? '--' : bestRel === 0 ? 'E' : bestRel > 0 ? '+' + bestRel : String(bestRel);
+
+        playerChips.innerHTML = '';
+        players.slice(0, 12).forEach(function (p) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-chip' + (p === selectedPlayer ? ' active' : '');
+          btn.textContent = p.toUpperCase() + ' (' + playerCounts[p] + ')';
+          btn.addEventListener('click', function () {
+            selectedPlayer = p;
+            Array.prototype.forEach.call(playerChips.querySelectorAll('.p-chip'), function (c) {
+              c.classList.remove('active');
+            });
+            btn.classList.add('active');
+          });
+          playerChips.appendChild(btn);
+        });
+
+        previewBox.classList.add('show');
+      }
+
+      var fileInput = document.getElementById('csvFileInput');
+      document.getElementById('pickFileBtn').addEventListener('click', function () {
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          analyzeAndStage(String(reader.result || ''), file.name);
+        };
+        reader.readAsText(file);
+      });
+
+      var dropzone = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(function (evt) {
+        dropzone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropzone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(function (evt) {
+        dropzone.addEventListener(evt, function (e) {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+        });
+      });
+      dropzone.addEventListener('drop', function (e) {
+        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          analyzeAndStage(String(reader.result || ''), file.name);
+        };
+        reader.readAsText(file);
+      });
+
+      var pasteBox = document.getElementById('pasteBox');
+      document.getElementById('togglePasteBtn').addEventListener('click', function () {
+        pasteBox.classList.toggle('open');
+      });
+      document.getElementById('parsePasteBtn').addEventListener('click', function () {
+        analyzeAndStage(document.getElementById('pasteTextarea').value, 'Pasted CSV');
+      });
+      document.getElementById('loadSampleBtn').addEventListener('click', function () {
+        analyzeAndStage(SAMPLE_CSV, '12-Round Sample');
+      });
+      document.getElementById('clearPreviewBtn').addEventListener('click', function () {
+        stagedCsv = '';
+        selectedPlayer = '';
+        previewBox.classList.remove('show');
+        clearErr();
+      });
+
+      document.getElementById('importLaunchBtn').addEventListener('click', function () {
+        if (!stagedCsv) return;
+        try {
+          localStorage.setItem(
+            'ufree:v1:pending_csv_import',
+            JSON.stringify({ csv: stagedCsv, playerName: selectedPlayer })
+          );
+          localStorage.setItem('ufree:v1:onboarded', '1');
+        } catch (err) {
+          showErr('Could not store CSV locally. Check browser storage permissions and try inside the app.');
+          return;
+        }
+        window.location.href = '/app';
+      });
+
+      // Club Switch Kit actions
+      var copyBtn = document.getElementById('copyClubBtn');
+      copyBtn.addEventListener('click', function () {
+        var txt = document.getElementById('clubPostText').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            copyBtn.textContent = 'COPIED TO CLIPBOARD';
+            setTimeout(function () { copyBtn.textContent = 'COPY CLUB POST'; }, 2200);
+          });
+        }
+      });
+      document.getElementById('printPosterBtn').addEventListener('click', function () {
+        window.print();
+      });
+
+      // Register Network-First PWA Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
