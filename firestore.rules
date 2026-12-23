@@ -1,0 +1,619 @@
+rules_version = '2';
+
+// ===============================================================
+// OpenFlight Disc Golf App — Cloud Firestore Security Rules
+// ===============================================================
+//
+// Prototype Rules Notice:
+// Review, test against the Firebase Local Emulator Suite, and harden
+// these rules before broadly sharing the app in production.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Purpose: Private user account profile. Email/PII lives here ONLY.
+// Access: Owner-only read, create, update, delete. No listing others.
+// Fields:
+//   - uid: string (required, immutable, == path uid == request.auth.uid)
+//   - email: string (required, immutable, size 3..254, matches request.auth.token.email when present)
+//   - handle: string (required, matches ^[a-z0-9_]{3,20}$, backed by handles/{handle} owned by caller)
+//   - displayName: string (required, size 1..40)
+//   - pdgaNumber: int | null (optional, 1..999999)
+//   - homeCourse: string | null (optional, size <= 80)
+//   - throwHand: string (required, enum: RHBH | LHBH | RHFH | LHFH)
+//   - distanceUnit: string (required, enum: ft | m)
+//   - bio: string | null (optional, size <= 240)
+//   - avatarColor: string (required, enum: #C94A1E | #1F5139 | #2A5570 | #A66B14 | #171C17 | #7A3E48)
+//   - avatarDataUrl: string | null (optional, size <= 95000, strictly ^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$)
+//   - isPublic: bool (required)
+//   - createdAt: string (required, immutable, size 10..40)
+//   - updatedAt: string (required, size 10..40)
+//   - lastBackupAt: string | null (optional, size 10..40)
+//
+// Subcollection: users/{uid}/backups
+// Document ID: {backupId} (writes restricted to 'latest' for Spark free-tier 1-read/1-write budget)
+// Purpose: Private cloud backup snapshot of the user's local disc golf data.
+// Access: Owner-only read, delete; owner-only create/update when backupId == 'latest'.
+// Fields:
+//   - schemaVersion: int (required, == 3)
+//   - uid: string (required, immutable, == path uid == request.auth.uid)
+//   - updatedAt: string (required, size 10..40)
+//   - deviceLabel: string (required, size 1..80)
+//   - counts: map (required, exact keys: courses, rounds, bag, throwLogs,
+//                  practiceSessions, leagues, caddyBookCourses; each int 0..50000)
+//   - payloadJson: string (required, size 2..950000; stays under Firestore 1 MiB cap)
+//
+// Collection: handles
+// Document ID: {handle} (matches ^[a-z0-9_]{3,20}$)
+// Purpose: Atomic handle uniqueness reservation.
+// Access: Public get (availability check, valid handle format only); list denied;
+//         authenticated create (fails if doc already exists); update denied (immutable);
+//         owner-only delete.
+// Fields:
+//   - uid: string (required, == request.auth.uid)
+//   - createdAt: string (required, size 10..40)
+//
+// Collection: profiles
+// Document ID: {handle} (matches ^[a-z0-9_]{3,20}$)
+// Purpose: Public player lookup card. Contains ZERO email/PII.
+// Access: Public get; bounded public list (limit 1..25); authenticated create/update
+//         by handle owner with strict schema validation; owner-only delete.
+// Fields:
+//   - uid: string (required, immutable, == request.auth.uid)
+//   - handle: string (required, immutable, == path handle)
+//   - displayName: string (required, size 1..40)
+//   - pdgaNumber: int | null (optional, 1..999999)
+//   - homeCourse: string | null (optional, size <= 80)
+//   - throwHand: string (required, enum: RHBH | LHBH | RHFH | LHFH)
+//   - bio: string | null (optional, size <= 240)
+//   - avatarColor: string (required, enum: #C94A1E | #1F5139 | #2A5570 | #A66B14 | #171C17 | #7A3E48)
+//   - avatarDataUrl: string | null (optional, size <= 95000, strictly ^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$)
+//   - stats: map (required, exact keys:
+//       roundsPlayed (int 0..1000000),
+//       avgRating (number 400..1200 | null),
+//       bestRelative (int -54..200 | null),
+//       avgRelative (number -54..200 | null),
+//       birdiePct (number 0..100),
+//       c1xPct (number 0..100 | null),
+//       coursesPlayed (int 0..100000),
+//       discCount (int 0..100000))
+//   - updatedAt: string (required, size 10..40)
+//
+// Collection: liveRounds
+// Document ID: {roomCode} (matches ^[A-Z2-9]{6}$)
+// Purpose: Real-time multi-phone live scorecard room.
+// Access: Public get by exact 6-char room code (onSnapshot spectators/cardmates);
+//         list denied (prevents room enumeration); authenticated create (host only);
+//         authenticated update (host: full allowed schema; cardmates when
+//         allowAnyoneScore == true && status == 'live': currentHole, updatedAt,
+//         roundJson only); host-only delete.
+// Fields:
+//   - code: string (required, immutable, == path roomCode)
+//   - hostUid: string (required, immutable, == request.auth.uid on create)
+//   - hostName: string (required, size 1..40)
+//   - courseId: string (required, size 1..80)
+//   - courseName: string (required, size 1..80)
+//   - layoutId: string (required, size 1..80)
+//   - layoutName: string (required, size 1..60)
+//   - gameMode: string (required, enum: stroke | skins | match | doubles)
+//   - status: string (required, enum: live | finished)
+//   - allowAnyoneScore: bool (required)
+//   - currentHole: int (required, 1..36)
+//   - startedAt: string (required, immutable, size 10..40)
+//   - updatedAt: string (required, size 10..40)
+//   - roundJson: string (required, size 2..200000)
+//
+// Collection: courseConditions
+// Document ID: {courseKey} (matches ^[a-z0-9_-]{3,80}$)
+// Purpose: Community crowdsourced course traffic, ground, pin positions & wait times.
+// Access: Public get (valid courseKey format only); bounded public list (limit 1..50);
+//         authenticated create/update with strict schema validation and
+//         reportedByUid == request.auth.uid; delete denied.
+// Fields:
+//   - courseKey: string (required, immutable, == path courseKey)
+//   - courseName: string (required, size 1..80)
+//   - traffic: string (required, enum: empty | moderate | busy | packed)
+//   - ground: string (required, enum: dry | damp | muddy | snow)
+//   - pins: string (required, enum: short | standard | long | mixed)
+//   - waitMinutes: int (required, 0..120)
+//   - note: string | null (optional, size <= 160)
+//   - reportedByUid: string (required, == request.auth.uid)
+//   - reportedByHandle: string (required, size 1..25)
+//   - reportedAt: string (required, size 10..40)
+//   - recentReports: list (required, size 0..8)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidHandle(handle) {
+      return handle is string && handle.matches('^[a-z0-9_]{3,20}$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.matches('^[A-Z2-9]{6}$');
+    }
+
+    function isValidCourseKey(key) {
+      return key is string && key.matches('^[a-z0-9_-]{3,80}$');
+    }
+
+    function isValidDateText(value) {
+      return value is string && value.size() >= 10 && value.size() <= 40;
+    }
+
+    function isValidThrowHand(value) {
+      return value is string && value in ['RHBH', 'LHBH', 'RHFH', 'LHFH'];
+    }
+
+    function isValidDistanceUnit(value) {
+      return value is string && value in ['ft', 'm'];
+    }
+
+    function isValidAvatarColor(value) {
+      return value is string && value in [
+        '#C94A1E',
+        '#1F5139',
+        '#2A5570',
+        '#A66B14',
+        '#171C17',
+        '#7A3E48'
+      ];
+    }
+
+    function isValidAuthEmail(email) {
+      let hasTokenEmail = ('email' in request.auth.token) &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() > 0;
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        (!hasTokenEmail || email == request.auth.token.email);
+    }
+
+    function isOptionalNullableIntInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptionalNullableStringMax(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableStringRange(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isOptionalNullableAvatarDataUrl(data, field) {
+      return !(field in data) || data[field] == null || (
+        data[field] is string &&
+        data[field].size() <= 95000 &&
+        data[field].matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
+    function isValidCountInt(value) {
+      return value is int && value >= 0 && value <= 50000;
+    }
+
+    // Verify the handle reservation exists and belongs to the caller AFTER
+    // the current write/batch/transaction commits. This supports both:
+    //   - referencing an already-existing handle owned by the caller, and
+    //   - atomically creating handles/{handle} in the same batch/transaction,
+    // while blocking batches that delete the handle in the same commit.
+    function ownsHandleAfter(handle) {
+      let handlePath = /databases/$(database)/documents/handles/$(handle);
+      return isValidHandle(handle) &&
+        existsAfter(handlePath) &&
+        getAfter(handlePath).data.uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidUserProfile(data, uid) {
+      let allowedKeys = [
+        'uid',
+        'email',
+        'handle',
+        'displayName',
+        'pdgaNumber',
+        'homeCourse',
+        'throwHand',
+        'distanceUnit',
+        'bio',
+        'avatarColor',
+        'avatarDataUrl',
+        'isPublic',
+        'createdAt',
+        'updatedAt',
+        'lastBackupAt'
+      ];
+      let requiredKeys = [
+        'uid',
+        'email',
+        'handle',
+        'displayName',
+        'throwHand',
+        'distanceUnit',
+        'avatarColor',
+        'isPublic',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(requiredKeys) &&
+        data.uid is string && data.uid == uid &&
+        isValidAuthEmail(data.email) &&
+        isValidHandle(data.handle) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        isOptionalNullableIntInRange(data, 'pdgaNumber', 1, 999999) &&
+        isOptionalNullableStringMax(data, 'homeCourse', 80) &&
+        isValidThrowHand(data.throwHand) &&
+        isValidDistanceUnit(data.distanceUnit) &&
+        isOptionalNullableStringMax(data, 'bio', 240) &&
+        isValidAvatarColor(data.avatarColor) &&
+        isOptionalNullableAvatarDataUrl(data, 'avatarDataUrl') &&
+        data.isPublic is bool &&
+        isValidDateText(data.createdAt) &&
+        isValidDateText(data.updatedAt) &&
+        isOptionalNullableStringRange(data, 'lastBackupAt', 10, 40);
+    }
+
+    function isValidHandleReservation(data) {
+      let keys = ['uid', 'createdAt'];
+      return data.keys().hasOnly(keys) &&
+        data.keys().hasAll(keys) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        isValidDateText(data.createdAt);
+    }
+
+    function isValidProfileStats(stats) {
+      let keys = [
+        'roundsPlayed',
+        'avgRating',
+        'bestRelative',
+        'avgRelative',
+        'birdiePct',
+        'c1xPct',
+        'coursesPlayed',
+        'discCount'
+      ];
+      return stats is map &&
+        stats.keys().hasOnly(keys) &&
+        stats.keys().hasAll(keys) &&
+        stats.roundsPlayed is int && stats.roundsPlayed >= 0 && stats.roundsPlayed <= 1000000 &&
+        (stats.avgRating == null ||
+          (stats.avgRating is number && stats.avgRating >= 400 && stats.avgRating <= 1200)) &&
+        (stats.bestRelative == null ||
+          (stats.bestRelative is int && stats.bestRelative >= -54 && stats.bestRelative <= 200)) &&
+        (stats.avgRelative == null ||
+          (stats.avgRelative is number && stats.avgRelative >= -54 && stats.avgRelative <= 200)) &&
+        stats.birdiePct is number && stats.birdiePct >= 0 && stats.birdiePct <= 100 &&
+        (stats.c1xPct == null ||
+          (stats.c1xPct is number && stats.c1xPct >= 0 && stats.c1xPct <= 100)) &&
+        stats.coursesPlayed is int && stats.coursesPlayed >= 0 && stats.coursesPlayed <= 100000 &&
+        stats.discCount is int && stats.discCount >= 0 && stats.discCount <= 100000;
+    }
+
+    function isValidPublicProfile(data, handle) {
+      let allowedKeys = [
+        'uid',
+        'handle',
+        'displayName',
+        'pdgaNumber',
+        'homeCourse',
+        'throwHand',
+        'bio',
+        'avatarColor',
+        'avatarDataUrl',
+        'stats',
+        'updatedAt'
+      ];
+      let requiredKeys = [
+        'uid',
+        'handle',
+        'displayName',
+        'throwHand',
+        'avatarColor',
+        'stats',
+        'updatedAt'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(requiredKeys) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.handle is string && data.handle == handle &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        isOptionalNullableIntInRange(data, 'pdgaNumber', 1, 999999) &&
+        isOptionalNullableStringMax(data, 'homeCourse', 80) &&
+        isValidThrowHand(data.throwHand) &&
+        isOptionalNullableStringMax(data, 'bio', 240) &&
+        isValidAvatarColor(data.avatarColor) &&
+        isOptionalNullableAvatarDataUrl(data, 'avatarDataUrl') &&
+        isValidProfileStats(data.stats) &&
+        isValidDateText(data.updatedAt);
+    }
+
+    function isValidBackupCounts(counts) {
+      let keys = [
+        'courses',
+        'rounds',
+        'bag',
+        'throwLogs',
+        'practiceSessions',
+        'leagues',
+        'caddyBookCourses'
+      ];
+      return counts is map &&
+        counts.keys().hasOnly(keys) &&
+        counts.keys().hasAll(keys) &&
+        isValidCountInt(counts.courses) &&
+        isValidCountInt(counts.rounds) &&
+        isValidCountInt(counts.bag) &&
+        isValidCountInt(counts.throwLogs) &&
+        isValidCountInt(counts.practiceSessions) &&
+        isValidCountInt(counts.leagues) &&
+        isValidCountInt(counts.caddyBookCourses);
+    }
+
+    function isValidBackupSnapshot(data, uid) {
+      let keys = [
+        'schemaVersion',
+        'uid',
+        'updatedAt',
+        'deviceLabel',
+        'counts',
+        'payloadJson'
+      ];
+      return data.keys().hasOnly(keys) &&
+        data.keys().hasAll(keys) &&
+        data.schemaVersion is int && data.schemaVersion == 3 &&
+        data.uid is string && data.uid == uid &&
+        isValidDateText(data.updatedAt) &&
+        data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 80 &&
+        isValidBackupCounts(data.counts) &&
+        data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 950000;
+    }
+
+    function isValidLiveRound(data, roomCode) {
+      let keys = [
+        'code',
+        'hostUid',
+        'hostName',
+        'courseId',
+        'courseName',
+        'layoutId',
+        'layoutName',
+        'gameMode',
+        'status',
+        'allowAnyoneScore',
+        'currentHole',
+        'startedAt',
+        'updatedAt',
+        'roundJson'
+      ];
+      return data.keys().hasOnly(keys) &&
+        data.keys().hasAll(keys) &&
+        data.code is string && data.code == roomCode &&
+        data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 40 &&
+        data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 80 &&
+        data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 80 &&
+        data.layoutId is string && data.layoutId.size() >= 1 && data.layoutId.size() <= 80 &&
+        data.layoutName is string && data.layoutName.size() >= 1 && data.layoutName.size() <= 60 &&
+        data.gameMode is string && data.gameMode in ['stroke', 'skins', 'match', 'doubles'] &&
+        data.status is string && data.status in ['live', 'finished'] &&
+        data.allowAnyoneScore is bool &&
+        data.currentHole is int && data.currentHole >= 1 && data.currentHole <= 36 &&
+        isValidDateText(data.startedAt) &&
+        isValidDateText(data.updatedAt) &&
+        data.roundJson is string && data.roundJson.size() >= 2 && data.roundJson.size() <= 200000;
+    }
+
+    function isValidCourseCondition(data, courseKey) {
+      let allowedKeys = [
+        'courseKey',
+        'courseName',
+        'traffic',
+        'ground',
+        'pins',
+        'waitMinutes',
+        'note',
+        'reportedByUid',
+        'reportedByHandle',
+        'reportedAt',
+        'recentReports'
+      ];
+      let requiredKeys = [
+        'courseKey',
+        'courseName',
+        'traffic',
+        'ground',
+        'pins',
+        'waitMinutes',
+        'reportedByUid',
+        'reportedByHandle',
+        'reportedAt',
+        'recentReports'
+      ];
+      return data.keys().hasOnly(allowedKeys) &&
+        data.keys().hasAll(requiredKeys) &&
+        data.courseKey is string && data.courseKey == courseKey &&
+        data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 80 &&
+        data.traffic is string && data.traffic in ['empty', 'moderate', 'busy', 'packed'] &&
+        data.ground is string && data.ground in ['dry', 'damp', 'muddy', 'snow'] &&
+        data.pins is string && data.pins in ['short', 'standard', 'long', 'mixed'] &&
+        data.waitMinutes is int && data.waitMinutes >= 0 && data.waitMinutes <= 120 &&
+        isOptionalNullableStringMax(data, 'note', 160) &&
+        data.reportedByUid is string && data.reportedByUid == request.auth.uid &&
+        data.reportedByHandle is string && data.reportedByHandle.size() >= 1 && data.reportedByHandle.size() <= 25 &&
+        isValidDateText(data.reportedAt) &&
+        data.recentReports is list && data.recentReports.size() >= 0 && data.recentReports.size() <= 8;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Private User Account Profile (email/PII isolated here ONLY)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow delete: if isOwner(uid);
+
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUserProfile(request.resource.data, uid) &&
+        ownsHandleAfter(request.resource.data.handle);
+
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'createdAt']) &&
+        isValidUserProfile(request.resource.data, uid) &&
+        ownsHandleAfter(request.resource.data.handle);
+
+      // 4. Private Cloud Backup Snapshot (single 'latest' doc for free tier)
+      match /backups/{backupId} {
+        allow read: if isOwner(uid);
+        allow delete: if isOwner(uid);
+
+        allow create: if isOwner(uid) &&
+          backupId == 'latest' &&
+          uidUnchanged() &&
+          isValidBackupSnapshot(request.resource.data, uid);
+
+        allow update: if isOwner(uid) &&
+          backupId == 'latest' &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['uid']) &&
+          isValidBackupSnapshot(request.resource.data, uid);
+      }
+    }
+
+    // 2. Atomic Handle Uniqueness Reservation
+    match /handles/{handle} {
+      allow get: if isValidHandle(handle);
+      allow list: if false;
+
+      allow create: if isAuthenticated() &&
+        isValidHandle(handle) &&
+        isValidHandleReservation(request.resource.data);
+
+      allow update: if false;
+
+      allow delete: if isDocOwner() && isValidHandle(handle);
+    }
+
+    // 3. Public Player Lookup Card (zero email/PII)
+    match /profiles/{handle} {
+      allow get: if true;
+      allow list: if request.query.limit != null &&
+        request.query.limit > 0 &&
+        request.query.limit <= 25;
+
+      allow create: if isAuthenticated() &&
+        isValidHandle(handle) &&
+        isValidPublicProfile(request.resource.data, handle) &&
+        ownsHandleAfter(handle);
+
+      allow update: if isDocOwner() &&
+        isValidHandle(handle) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'handle']) &&
+        isValidPublicProfile(request.resource.data, handle) &&
+        ownsHandleAfter(handle);
+
+      allow delete: if isDocOwner() && isValidHandle(handle);
+    }
+
+    // 5. Real-Time Multi-Phone Live Scorecard Room
+    match /liveRounds/{roomCode} {
+      allow get: if isValidRoomCode(roomCode);
+      allow list: if false;
+
+      allow create: if isAuthenticated() &&
+        isValidRoomCode(roomCode) &&
+        request.resource.data.hostUid == request.auth.uid &&
+        isValidLiveRound(request.resource.data, roomCode);
+
+      allow update: if isAuthenticated() &&
+        isValidRoomCode(roomCode) &&
+        areImmutableFieldsUnchanged(['code', 'hostUid', 'startedAt']) &&
+        isValidLiveRound(request.resource.data, roomCode) &&
+        (
+          resource.data.hostUid == request.auth.uid ||
+          (
+            resource.data.allowAnyoneScore == true &&
+            resource.data.status == 'live' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentHole', 'updatedAt', 'roundJson'])
+          )
+        );
+
+      allow delete: if isAuthenticated() &&
+        isValidRoomCode(roomCode) &&
+        resource.data.hostUid == request.auth.uid;
+    }
+
+    // 6. Community Crowdsourced Course Conditions
+    match /courseConditions/{courseKey} {
+      allow get: if isValidCourseKey(courseKey);
+      allow list: if request.query.limit != null &&
+        request.query.limit > 0 &&
+        request.query.limit <= 50;
+
+      allow create, update: if isAuthenticated() &&
+        isValidCourseKey(courseKey) &&
+        isValidCourseCondition(request.resource.data, courseKey);
+
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny All Unmatched Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
