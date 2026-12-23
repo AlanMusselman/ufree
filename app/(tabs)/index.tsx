@@ -70,7 +70,6 @@ export default function PlayScreen() {
   const { profile } = useAuth();
 
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
-  const [pixelClaimed, setPixelClaimed] = useState(false);
   const [quickName, setQuickName] = useState(
     state.settings.primaryPlayerName === 'Alex' ? '' : state.settings.primaryPlayerName
   );
@@ -236,11 +235,6 @@ export default function PlayScreen() {
             <View style={styles.sfBadge}>
               <Text style={styles.sfBadgeText}>SF</Text>
             </View>
-            {pixelClaimed && (
-              <View style={styles.pixelMastBadge}>
-                <Text style={styles.pixelMastBadgeText}>PIXEL</Text>
-              </View>
-            )}
           </View>
           <View style={styles.mastheadActions}>
             <Pressable
@@ -281,7 +275,7 @@ export default function PlayScreen() {
         <InstallAppBanner />
 
         {/* Google Pixel Bay Perks Card (Auto-detected Pixel or ?pixel=1 preview) */}
-        <PixelPerkCard onClaimed={() => setPixelClaimed(true)} />
+        <PixelPerkCard />
 
         {/* CSV Handoff Auto-Import Confirmation Banner */}
         {importNotice && (
@@ -886,20 +880,6 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 10,
     letterSpacing: 0.6,
-  },
-  pixelMastBadge: {
-    backgroundColor: '#4285F4',
-    borderWidth: 1.5,
-    borderColor: Colors.ink,
-    borderRadius: 0,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-  },
-  pixelMastBadgeText: {
-    fontFamily: Fonts.monoBold,
-    color: Colors.surface,
-    fontSize: 8.5,
-    letterSpacing: 0.4,
   },
   transferBtn: {
     flexDirection: 'row',
