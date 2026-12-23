@@ -2,14 +2,14 @@
   "id": "/app",
   "name": "uFree",
   "short_name": "uFree",
-  "description": "100% free, offline-first disc golf scorecard, wind caddie, GPS rangefinder, bag lab, and live multiplayer app.",
+  "description": "San Francisco's 100% free, offline-first disc golf scorecard, wind caddie, GPS rangefinder, bag lab, and live multiplayer app — Golden Gate Park to the Bay.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#F7F4EC",
-  "theme_color": "#0B0E0B",
+  "background_color": "#F4F3EF",
+  "theme_color": "#0A0D0E",
   "icons": [
     {
       "src": "/icon-192.png",

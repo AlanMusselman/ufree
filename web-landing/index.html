@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>uFree — Free Forever Disc Golf Scorecard, Stats &amp; CSV Switcher</title>
-  <meta name="description" content="Switch your disc golf rounds in 10 seconds. Unlimited round history, Tour Strokes Gained, Live Wind Caddie, GPS Maps, Bag Lab, and Live Multi-Phone Scorecards — $0 forever." />
-  <meta name="theme-color" content="#0B0E0B" />
+  <title>uFree SF — San Francisco Disc Golf Scorecard, Wind Caddie &amp; CSV Switcher</title>
+  <meta name="description" content="Built for San Francisco disc golfers. Golden Gate Park, Gleneagles, Aquatic Park, Oyster Bay, and Stafford Lake preloaded — live Pacific wind caddie, Strokes Gained, GPS maps, and multi-phone scorecards at $0 forever." />
+  <meta name="theme-color" content="#0A0D0E" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,12 +17,12 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ufreediscgolf.com/" />
-  <meta property="og:title" content="uFree — Your Rounds. Your Stats. $0 Forever." />
-  <meta property="og:description" content="Drop your scorecard CSV to switch in 10 seconds. Zero paywalls, zero ads, 100% offline-first disc golf scorecard & field lab." />
+  <meta property="og:title" content="uFree SF — Golden Gate to the Bay. $0 Forever." />
+  <meta property="og:description" content="Built for San Francisco disc golfers. Drop your CSV to switch in 10 seconds — Golden Gate Park &amp; Bay Area courses preloaded, live Pacific wind caddie, zero paywalls." />
   <meta property="og:image" content="https://ufreediscgolf.com/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="uFree — Your Rounds. Your Stats. $0 Forever." />
-  <meta name="twitter:description" content="100% free disc golf scorecard, Strokes Gained, Wind Caddie, GPS rangefinder, and live multiplayer rooms." />
+  <meta name="twitter:title" content="uFree SF — Golden Gate to the Bay. $0 Forever." />
+  <meta name="twitter:description" content="100% free San Francisco disc golf scorecard, Pacific wind caddie, Strokes Gained, GPS rangefinder, and live multiplayer rooms." />
   <meta name="twitter:image" content="https://ufreediscgolf.com/og-card.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,21 +31,21 @@
 
   <style>
     :root {
-      --bg: #F7F4EC;
+      --bg: #F4F3EF;
       --surface: #FFFFFF;
-      --elevated: #ECE6D8;
-      --ink: #0B0E0B;
-      --text: #0B0E0B;
-      --muted: #3A433A;
-      --border: #A8A08E;
-      --accent: #C43E12;
-      --accent-dim: #FCE8E0;
-      --pine: #14472F;
-      --pine-dim: #DCEEE5;
-      --gold: #8F5706;
+      --elevated: #E6E7E3;
+      --ink: #0A0D0E;
+      --text: #0A0D0E;
+      --muted: #3B4544;
+      --border: #989E9D;
+      --accent: #C0362C;
+      --accent-dim: #FBE7E5;
+      --pine: #124532;
+      --pine-dim: #DAECE4;
+      --gold: #945605;
       --gold-dim: #FAF0D6;
-      --slate: #1B4763;
-      --danger: #9E1B1B;
+      --slate: #164A66;
+      --danger: #991B1B;
       --danger-dim: #F8DDDD;
       --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
       --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -119,6 +119,21 @@
       font-size: 30px;
       letter-spacing: 0.6px;
       color: var(--ink);
+      line-height: 1;
+    }
+
+    .sf-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--surface);
+      border: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 10.5px;
+      letter-spacing: 0.8px;
+      padding: 3px 6px;
       line-height: 1;
     }
 
@@ -902,8 +917,8 @@
         font-weight: 700;
         font-size: 16px;
         letter-spacing: 2px;
-        color: #1F5139;
-        border: 3px solid #1F5139;
+        color: #124532;
+        border: 3px solid #124532;
         padding: 8px 18px;
       }
       #print-poster h1 {
@@ -931,7 +946,7 @@
         font-family: var(--font-mono);
         font-weight: 700;
         font-size: 32px;
-        color: #C94A1E;
+        color: #C0362C;
       }
     }
 
@@ -962,16 +977,24 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#top" aria-label="uFree Home">
-        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="1.5" y="1.5" width="33" height="33" fill="#FCF9F2" stroke="#171C17" stroke-width="2.5" />
-          <path d="M23 10V27" stroke="#171C17" stroke-width="2.2" />
-          <rect x="16" y="8" width="14" height="4" fill="#1F5139" stroke="#171C17" stroke-width="1.4" />
-          <path d="M17.5 19H28.5L26.5 22.5H19.5Z" stroke="#171C17" stroke-width="1.8" fill="none" />
-          <path d="M6 25C10 13 16 18 22.5 14" stroke="#C94A1E" stroke-width="2.8" fill="none" />
-          <circle cx="22.5" cy="14" r="2.6" fill="#C94A1E" stroke="#171C17" stroke-width="1.2" />
+      <a class="brand" href="#top" aria-label="uFree SF Home">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="33" height="33" fill="#FFFFFF" stroke="#0A0D0E" stroke-width="2.4" />
+          <line x1="7.8" y1="8.5" x2="7.8" y2="28.5" stroke="#C0362C" stroke-width="2.2" />
+          <line x1="12.6" y1="8.5" x2="12.6" y2="28.5" stroke="#C0362C" stroke-width="2.2" />
+          <line x1="6.6" y1="13" x2="13.8" y2="13" stroke="#C0362C" stroke-width="1.8" />
+          <line x1="6.6" y1="19" x2="13.8" y2="19" stroke="#C0362C" stroke-width="1.8" />
+          <line x1="4.5" y1="24.8" x2="16" y2="24.8" stroke="#0A0D0E" stroke-width="1.6" />
+          <path d="M12.8 13.4 C 15.6 7.6, 18.8 9.6, 21.6 14" stroke="#C0362C" stroke-width="2.1" fill="none" />
+          <circle cx="19.6" cy="12.6" r="1.9" fill="#C0362C" stroke="#0A0D0E" stroke-width="0.9" />
+          <line x1="26.2" y1="10.2" x2="26.2" y2="28.5" stroke="#0A0D0E" stroke-width="2" />
+          <rect x="21.4" y="9.4" width="9.6" height="3.2" fill="#124532" stroke="#0A0D0E" stroke-width="1.1" />
+          <path d="M22.4 12.8L23.4 19.2H29L30 12.8" stroke="#0A0D0E" stroke-width="1.2" fill="none" />
+          <line x1="21" y1="19.6" x2="31.4" y2="19.6" stroke="#0A0D0E" stroke-width="1.9" />
+          <line x1="23.2" y1="28.2" x2="29.2" y2="28.2" stroke="#0A0D0E" stroke-width="2" />
         </svg>
         <span>uFree</span>
+        <span class="sf-badge">SF</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
@@ -1006,10 +1029,10 @@
           <div class="reg-tick reg-tr"></div>
           <div class="reg-tick reg-bl"></div>
 
-          <div class="eyebrow">100% FREE FOREVER &middot; ZERO PAYWALLS &middot; OFFLINE FIRST</div>
-          <h1>YOUR ROUNDS.<br />YOUR STATS.<br /><span class="hero-accent">$0 FOREVER.</span></h1>
+          <div class="eyebrow">SAN FRANCISCO DISC GOLF &middot; $0 FOREVER &middot; ZERO PAYWALLS</div>
+          <h1>BUILT FOR SF.<br />GOLDEN GATE TO THE BAY.<br /><span class="hero-accent">$0 FOREVER.</span></h1>
           <p class="hero-sub">
-            Keep every round, every course, Tour Strokes Gained, Live Wind Caddie, GPS Maps, and multi-phone scorecards — without paying $30/year to rent your own disc golf history.
+            Keep every round at Golden Gate Park, Gleneagles, Aquatic Park, Oyster Bay, and Stafford Lake — with Tour Strokes Gained, Live Pacific Wind Caddie, GPS Maps, and multi-phone scorecards without paying $30/year.
           </p>
 
           <div class="hero-ctas">
@@ -1029,12 +1052,12 @@
               <div class="ticker-lbl">FOREVER FREE</div>
             </div>
             <div class="ticker-cell">
-              <div class="ticker-val">UNLIMITED</div>
-              <div class="ticker-lbl">ROUND HISTORY</div>
+              <div class="ticker-val">GGP + BAY</div>
+              <div class="ticker-lbl">PRELOADED COURSES</div>
             </div>
             <div class="ticker-cell">
-              <div class="ticker-val">0 ADS</div>
-              <div class="ticker-lbl">ZERO TRACKERS</div>
+              <div class="ticker-val">LIVE WIND</div>
+              <div class="ticker-lbl">PACIFIC GUST CADDIE</div>
             </div>
             <div class="ticker-cell">
               <div class="ticker-val">100%</div>
@@ -1262,7 +1285,7 @@
             <div class="club-kicker">GROUP CHATS &amp; DISCORD</div>
             <h3>COPY SWITCH POST</h3>
             <p>Share straight to your local disc golf Facebook group, club chat, or league thread.</p>
-            <div class="share-snippet" id="clubPostText">Our club is switching to uFree — a 100% free, offline-first disc golf scorecard app with unlimited history, Strokes Gained, wind caddie, GPS maps, bag tags, and live multi-phone scorecards. Drop your CSV to bring every round in 10 seconds: https://ufreediscgolf.com</div>
+            <div class="share-snippet" id="clubPostText">SF &amp; Bay Area crew — we're switching to uFree, a 100% free, offline-first disc golf scorecard app with Golden Gate Park (Main + B/C Long Pins), Gleneagles, Aquatic Park, Oyster Bay &amp; Stafford Lake preloaded, live Pacific wind caddie, Strokes Gained, GPS maps, bag tags, and multi-phone rooms. Drop your CSV in 10 seconds: https://ufreediscgolf.com</div>
             <button class="btn btn-primary" type="button" id="copyClubBtn">COPY CLUB POST</button>
           </div>
 
@@ -1330,11 +1353,11 @@
 
   <!-- Printable Tee-1 QR Flyer -->
   <div id="print-poster" aria-hidden="true">
-    <div class="poster-kicker">100% FREE FOREVER &middot; NO PAYWALLS &middot; NO ADS</div>
-    <h1>uFree</h1>
-    <div class="poster-sub">Free Disc Golf Scorecard, GPS Rangefinder, Wind Caddie &amp; Strokes Gained</div>
+    <div class="poster-kicker">SAN FRANCISCO &middot; GOLDEN GATE PARK &amp; BAY AREA &middot; $0 FOREVER</div>
+    <h1>uFree SF</h1>
+    <div class="poster-sub">Free San Francisco Disc Golf Scorecard, Pacific Wind Caddie, GPS Rangefinder &amp; Strokes Gained</div>
     <div class="poster-qr">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#FCF9F2" d="M0 0h27v27H0z"/><path stroke="#171C17" d="M1 1.5h7m4 0h2m3 0h1m1 0h7M1 2.5h1m5 0h1m3 0h1m1 0h5m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h5m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h5m1 0h5M6 10.5h1m2 0h1m1 0h4m2 0h1m2 0h1m3 0h1M1 11.5h1m3 0h5m1 0h1m3 0h6m1 0h1m1 0h2M3 12.5h1m1 0h1m2 0h2m1 0h1m4 0h1m3 0h1m4 0h1M2 13.5h3m2 0h2m2 0h1m1 0h3m2 0h4m1 0h3M1 14.5h4m4 0h3m5 0h2m1 0h1m1 0h1m1 0h1M1 15.5h1m1 0h3m1 0h4m1 0h5m2 0h4m1 0h2M1 16.5h1m2 0h1m5 0h1m1 0h1m3 0h2m2 0h2m3 0h1M1 17.5h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h6m1 0h1M9 18.5h1m1 0h1m1 0h2m1 0h2m3 0h2M1 19.5h7m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 20.5h1m5 0h1m1 0h1m7 0h1m3 0h2m1 0h2M1 21.5h1m1 0h3m1 0h1m1 0h1m2 0h10m1 0h1M1 22.5h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h5M1 23.5h1m1 0h3m1 0h1m1 0h3m2 0h1m7 0h2m1 0h1M1 24.5h1m5 0h1m2 0h1m1 0h1m2 0h8m2 0h1M1 25.5h7m1 0h1m1 0h5m2 0h8"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 27" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h27v27H0z"/><path stroke="#0A0D0E" d="M1 1.5h7m4 0h2m3 0h1m1 0h7M1 2.5h1m5 0h1m3 0h1m1 0h5m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h5m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h5m1 0h5M6 10.5h1m2 0h1m1 0h4m2 0h1m2 0h1m3 0h1M1 11.5h1m3 0h5m1 0h1m3 0h6m1 0h1m1 0h2M3 12.5h1m1 0h1m2 0h2m1 0h1m4 0h1m3 0h1m4 0h1M2 13.5h3m2 0h2m2 0h1m1 0h3m2 0h4m1 0h3M1 14.5h4m4 0h3m5 0h2m1 0h1m1 0h1m1 0h1M1 15.5h1m1 0h3m1 0h4m1 0h5m2 0h4m1 0h2M1 16.5h1m2 0h1m5 0h1m1 0h1m3 0h2m2 0h2m3 0h1M1 17.5h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h6m1 0h1M9 18.5h1m1 0h1m1 0h2m1 0h2m3 0h2M1 19.5h7m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3M1 20.5h1m5 0h1m1 0h1m7 0h1m3 0h2m1 0h2M1 21.5h1m1 0h3m1 0h1m1 0h1m2 0h10m1 0h1M1 22.5h1m1 0h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h5M1 23.5h1m1 0h3m1 0h1m1 0h3m2 0h1m7 0h2m1 0h1M1 24.5h1m5 0h1m2 0h1m1 0h1m2 0h8m2 0h1M1 25.5h7m1 0h1m1 0h5m2 0h8"/></svg>
     </div>
     <div class="poster-url">ufreediscgolf.com</div>
     <div style="font-family:var(--font-mono); font-size:18px;">Scan &bull; Score in 1 Tap &bull; Bring Your CSV History in 10 Seconds</div>

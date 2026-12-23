@@ -454,7 +454,7 @@ export default function LeaguesScreen() {
                 style={styles.input}
                 value={clubName}
                 onChangeText={setClubName}
-                placeholder="Sunday Tag Club"
+                placeholder="SFGDC Sunday Tags"
                 placeholderTextColor={Colors.textMuted}
               />
               <Text style={styles.fieldLbl}>HOME COURSE</Text>
@@ -462,7 +462,7 @@ export default function LeaguesScreen() {
                 style={styles.input}
                 value={homeCourse}
                 onChangeText={setHomeCourse}
-                placeholder="DeLaveaga DGC"
+                placeholder="Golden Gate Park DGC"
                 placeholderTextColor={Colors.textMuted}
               />
               <Text style={styles.fieldLbl}>SCORING MODE</Text>

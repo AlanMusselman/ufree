@@ -154,6 +154,20 @@ export default function CoursesScreen() {
     }
   };
 
+  const handleSearchSfBay = async () => {
+    setSearchingOsm(true);
+    setOsmError('');
+    try {
+      const results = await fetchNearbyOsmCourses(37.7712, -122.4902, 35);
+      setOsmResults(results);
+      setOsmStatus(`Found ${results.length} SF Bay Area course(s) within 35 miles.`);
+    } catch (err) {
+      setOsmError(err instanceof Error ? err.message : 'Unable to reach OpenStreetMap right now.');
+    } finally {
+      setSearchingOsm(false);
+    }
+  };
+
   const handleSaveOsmCourse = (item: DiscoveredOsmCourse) => {
     const built = buildCourseFromOsm(item);
     saveCourse(built);
@@ -317,7 +331,7 @@ export default function CoursesScreen() {
           <View style={styles.osmSearchRow}>
             <TextInput
               style={styles.osmInput}
-              placeholder="City or ZIP (e.g. Austin, TX)"
+              placeholder="City or ZIP (e.g. San Francisco, CA)"
               placeholderTextColor={Colors.textMuted}
               value={cityQuery}
               onChangeText={setCityQuery}
@@ -333,20 +347,29 @@ export default function CoursesScreen() {
             </Pressable>
           </View>
 
-          <Pressable
-            onPress={handleSearchGps}
-            disabled={searchingOsm}
-            style={styles.gpsBtn}
-          >
-            {searchingOsm ? (
-              <ActivityIndicator size="small" color={Colors.surface} />
-            ) : (
-              <Navigation size={14} color={Colors.surface} />
-            )}
-            <Text style={styles.gpsBtnText}>
-              {searchingOsm ? 'SEARCHING OPENSTREETMAP...' : 'USE CURRENT GPS'}
-            </Text>
-          </Pressable>
+          <View style={styles.quickSearchRow}>
+            <Pressable
+              onPress={handleSearchGps}
+              disabled={searchingOsm}
+              style={[styles.gpsBtn, { flex: 1 }]}
+            >
+              {searchingOsm ? (
+                <ActivityIndicator size="small" color={Colors.surface} />
+              ) : (
+                <Navigation size={14} color={Colors.surface} />
+              )}
+              <Text style={styles.gpsBtnText}>
+                {searchingOsm ? 'SEARCHING...' : 'USE GPS'}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={handleSearchSfBay}
+              disabled={searchingOsm}
+              style={[styles.gpsBtn, { flex: 1, backgroundColor: Colors.accent }]}
+            >
+              <Text style={styles.gpsBtnText}>SF BAY AREA</Text>
+            </Pressable>
+          </View>
 
           <Text style={styles.osmStatus}>{osmStatus}</Text>
           {osmError ? <Text style={styles.osmError}>{osmError}</Text> : null}
@@ -692,6 +715,10 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.monoBold,
     color: Colors.surface,
     fontSize: 11,
+  },
+  quickSearchRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
   gpsBtn: {
     flexDirection: 'row',

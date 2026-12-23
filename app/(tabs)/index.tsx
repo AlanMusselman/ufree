@@ -29,6 +29,7 @@ import { CourseEditorModal } from '../../src/components/CourseEditorModal';
 import { InstallAppBanner } from '../../src/components/InstallAppBanner';
 import { PlayerAvatar } from '../../src/components/PlayerAvatar';
 import { ScoreBadge } from '../../src/components/ScoreBadge';
+import { SfBayWindStrip } from '../../src/components/SfBayWindStrip';
 import { useAuth } from '../../src/context/AuthContext';
 import { useOpenFlight } from '../../src/context/OpenFlightContext';
 import { isValidRoomCode, normalizeRoomCode } from '../../src/engine/liveRoomEngine';
@@ -230,6 +231,9 @@ export default function PlayScreen() {
           <View style={styles.brandRow}>
             <BrandMark size={30} />
             <Text style={styles.brand}>uFree</Text>
+            <View style={styles.sfBadge}>
+              <Text style={styles.sfBadgeText}>SF</Text>
+            </View>
           </View>
           <View style={styles.mastheadActions}>
             <Pressable
@@ -289,7 +293,7 @@ export default function PlayScreen() {
           <View style={styles.welcomeCard}>
             <View style={styles.welcomeTopRow}>
               <View style={styles.welcomeTag}>
-                <Text style={styles.welcomeTagText}>WELCOME TO uFree · 100% FREE</Text>
+                <Text style={styles.welcomeTagText}>SAN FRANCISCO · 100% FREE FOREVER</Text>
               </View>
               <Pressable
                 onPress={dismissOnboarding}
@@ -300,9 +304,9 @@ export default function PlayScreen() {
                 <X size={16} color={Colors.ink} strokeWidth={2.5} />
               </Pressable>
             </View>
-            <Text style={styles.welcomeTitle}>TEE OFF IN 1 TAP</Text>
+            <Text style={styles.welcomeTitle}>TEE OFF IN SF · 1 TAP</Text>
             <Text style={styles.welcomeSub}>
-              Zero paywalls. Offline ready. No account required.
+              Golden Gate Park to the Bay. Zero paywalls. Offline ready.
             </Text>
             <TextInput
               style={styles.welcomeInput}
@@ -363,6 +367,12 @@ export default function PlayScreen() {
             </View>
           </Pressable>
         )}
+
+        {/* Live SF Bay Pacific Wind Telemetry Strip */}
+        <SfBayWindStrip
+          courseName={selectedCourse?.name ?? 'Golden Gate Park DGC'}
+          coord={selectedCourse?.centerCoord}
+        />
 
         {/* 01 — COURSE */}
         <View style={styles.section}>
@@ -852,6 +862,21 @@ const styles = StyleSheet.create({
     fontSize: 28,
     letterSpacing: 0.8,
   },
+  sfBadge: {
+    backgroundColor: Colors.accent,
+    borderWidth: 1.5,
+    borderColor: Colors.ink,
+    borderRadius: 0,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    marginLeft: 2,
+  },
+  sfBadgeText: {
+    fontFamily: Fonts.monoBold,
+    color: Colors.surface,
+    fontSize: 10,
+    letterSpacing: 0.6,
+  },
   transferBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1009,7 +1034,7 @@ const styles = StyleSheet.create({
     paddingRight: 4,
   },
   courseTab: {
-    width: 170,
+    width: 196,
     backgroundColor: Colors.surface,
     borderWidth: 1.5,
     borderColor: Colors.border,
@@ -1033,8 +1058,8 @@ const styles = StyleSheet.create({
   courseTabMeta: {
     fontFamily: Fonts.mono,
     color: Colors.textMuted,
-    fontSize: 10,
-    letterSpacing: 0.3,
+    fontSize: 9.2,
+    letterSpacing: 0.1,
   },
   layoutRow: {
     flexDirection: 'row',

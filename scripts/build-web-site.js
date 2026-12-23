@@ -33,14 +33,14 @@ if (!appIndex.includes('/app/_expo/static/js/web/')) {
 
 // Upgrade /app/index.html into a full-screen standalone mobile PWA shell
 const pwaMeta = [
-  '<meta name="theme-color" content="#0B0E0B" />',
+  '<meta name="theme-color" content="#0A0D0E" />',
   '<meta name="mobile-web-app-capable" content="yes" />',
   '<meta name="apple-mobile-web-app-capable" content="yes" />',
   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
   '<meta name="apple-mobile-web-app-title" content="uFree" />',
   '<link rel="manifest" href="/manifest.json" />',
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
-  '<style id="ufree-pwa-shell">html,body{background:#F7F4EC;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}#root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}</style>',
+  '<style id="ufree-pwa-shell">html,body{background:#F4F3EF;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}#root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}</style>',
 ].join('\n');
 
 const swScript = `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>`;

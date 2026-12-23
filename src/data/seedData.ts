@@ -4,8 +4,8 @@ import { STARTER_BAG } from './discCatalog';
 export const STARTER_LEAGUES: League[] = [
   {
     id: 'league-sunday-tags',
-    name: 'Sunday Tag Club',
-    homeCourse: 'DeLaveaga DGC',
+    name: 'SFGDC Sunday Tags',
+    homeCourse: 'Golden Gate Park DGC',
     scoringMode: 'tags',
     members: [
       { name: 'Alex', startingTag: 1 },
@@ -35,6 +35,218 @@ function makeHoles(specs: Array<[number, number]>) {
 }
 
 export const SEED_COURSES: Course[] = [
+  {
+    id: 'course-golden-gate-park',
+    name: 'Golden Gate Park DGC',
+    location: 'San Francisco, CA',
+    centerCoord: { lat: 37.7712, lon: -122.4902 },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    layouts: [
+      {
+        id: 'layout-ggp-main',
+        name: 'Main 18',
+        holes: makeHoles([
+          [3, 285],
+          [3, 310],
+          [3, 265],
+          [3, 295],
+          [3, 250],
+          [3, 330],
+          [3, 275],
+          [3, 315],
+          [3, 290],
+          [3, 345],
+          [3, 260],
+          [3, 375],
+          [3, 305],
+          [3, 270],
+          [3, 325],
+          [3, 280],
+          [3, 340],
+          [3, 360],
+        ]).map((h) => {
+          if (h.number === 1) {
+            return {
+              ...h,
+              teeCoord: { lat: 37.7709, lon: -122.4905 },
+              basketCoord: { lat: 37.77155, lon: -122.48995 },
+            };
+          }
+          if (h.number === 2) {
+            return {
+              ...h,
+              teeCoord: { lat: 37.77162, lon: -122.48988 },
+              basketCoord: { lat: 37.77225, lon: -122.48925 },
+            };
+          }
+          if (h.number === 3) {
+            return {
+              ...h,
+              teeCoord: { lat: 37.77228, lon: -122.48912 },
+              basketCoord: { lat: 37.77185, lon: -122.48842 },
+            };
+          }
+          return h;
+        }),
+      },
+      {
+        id: 'layout-ggp-longs',
+        name: 'B/C Long Pins',
+        holes: makeHoles([
+          [3, 320],
+          [3, 355],
+          [3, 305],
+          [3, 340],
+          [3, 285],
+          [3, 390],
+          [3, 325],
+          [3, 365],
+          [3, 330],
+          [3, 405],
+          [3, 295],
+          [4, 445],
+          [3, 350],
+          [3, 315],
+          [3, 370],
+          [3, 315],
+          [3, 385],
+          [3, 410],
+        ]),
+      },
+    ],
+  },
+  {
+    id: 'course-gleneagles-sf',
+    name: 'Gleneagles DGC',
+    location: 'McLaren Park, SF',
+    centerCoord: { lat: 37.7166, lon: -122.4237 },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    layouts: [
+      {
+        id: 'layout-gleneagles-18',
+        name: '18-Hole Ball Golf',
+        holes: makeHoles([
+          [3, 330],
+          [4, 520],
+          [3, 290],
+          [4, 485],
+          [3, 340],
+          [4, 610],
+          [3, 310],
+          [3, 355],
+          [4, 540],
+          [3, 325],
+          [4, 565],
+          [3, 280],
+          [3, 360],
+          [4, 595],
+          [3, 315],
+          [3, 345],
+          [4, 510],
+          [3, 380],
+        ]),
+      },
+    ],
+  },
+  {
+    id: 'course-aquatic-park-berkeley',
+    name: 'Aquatic Park DGC',
+    location: 'Berkeley, CA',
+    centerCoord: { lat: 37.8614, lon: -122.2994 },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    layouts: [
+      {
+        id: 'layout-aquatic-18',
+        name: '18-Hole Lagoon',
+        holes: makeHoles([
+          [3, 275],
+          [3, 310],
+          [3, 240],
+          [3, 335],
+          [3, 295],
+          [3, 260],
+          [3, 320],
+          [3, 285],
+          [3, 365],
+          [3, 250],
+          [3, 305],
+          [3, 290],
+          [3, 345],
+          [3, 265],
+          [3, 315],
+          [3, 280],
+          [3, 330],
+          [3, 355],
+        ]),
+      },
+    ],
+  },
+  {
+    id: 'course-oyster-bay-sl',
+    name: 'Oyster Bay DGC',
+    location: 'San Leandro, CA',
+    centerCoord: { lat: 37.7024, lon: -122.1924 },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    layouts: [
+      {
+        id: 'layout-oyster-bay-18',
+        name: '18-Hole Bayfront',
+        holes: makeHoles([
+          [3, 305],
+          [3, 345],
+          [4, 495],
+          [3, 270],
+          [3, 330],
+          [4, 540],
+          [3, 290],
+          [3, 360],
+          [3, 315],
+          [4, 520],
+          [3, 285],
+          [3, 340],
+          [3, 375],
+          [4, 575],
+          [3, 295],
+          [3, 325],
+          [4, 505],
+          [3, 355],
+        ]),
+      },
+    ],
+  },
+  {
+    id: 'course-stafford-lake-marin',
+    name: 'Stafford Lake DGC',
+    location: 'Novato, CA',
+    centerCoord: { lat: 38.1173, lon: -122.6331 },
+    createdAt: '2026-01-01T00:00:00.000Z',
+    layouts: [
+      {
+        id: 'layout-stafford-18',
+        name: '18-Hole Marin Hills',
+        holes: makeHoles([
+          [3, 325],
+          [3, 350],
+          [3, 285],
+          [4, 515],
+          [3, 310],
+          [3, 295],
+          [3, 360],
+          [4, 545],
+          [3, 275],
+          [3, 340],
+          [3, 320],
+          [3, 290],
+          [3, 370],
+          [4, 560],
+          [3, 305],
+          [3, 335],
+          [3, 280],
+          [3, 390],
+        ]),
+      },
+    ],
+  },
   {
     id: 'course-delaveaga-dgc',
     name: 'DeLaveaga DGC',
@@ -125,55 +337,6 @@ export const SEED_COURSES: Course[] = [
     ],
   },
   {
-    id: 'course-golden-gate-park',
-    name: 'Golden Gate Park DGC',
-    location: 'San Francisco, CA',
-    centerCoord: { lat: 37.7712, lon: -122.4902 },
-    createdAt: '2026-01-01T00:00:00.000Z',
-    layouts: [
-      {
-        id: 'layout-ggp-main',
-        name: 'Main',
-        holes: makeHoles([
-          [3, 285],
-          [3, 310],
-          [3, 265],
-          [3, 295],
-          [3, 250],
-          [3, 330],
-          [3, 275],
-          [3, 315],
-          [3, 290],
-          [3, 345],
-          [3, 260],
-          [3, 375],
-          [3, 305],
-          [3, 270],
-          [3, 325],
-          [3, 280],
-          [3, 340],
-          [3, 360],
-        ]).map((h) => {
-          if (h.number === 1) {
-            return {
-              ...h,
-              teeCoord: { lat: 37.7709, lon: -122.4905 },
-              basketCoord: { lat: 37.77155, lon: -122.48995 },
-            };
-          }
-          if (h.number === 2) {
-            return {
-              ...h,
-              teeCoord: { lat: 37.77162, lon: -122.48988 },
-              basketCoord: { lat: 37.77225, lon: -122.48925 },
-            };
-          }
-          return h;
-        }),
-      },
-    ],
-  },
-  {
     id: 'course-morley-field',
     name: 'Morley Field',
     location: 'San Diego, CA',
@@ -243,7 +406,7 @@ export const SEED_COURSES: Course[] = [
 
 export function createInitialState(): OpenFlightState {
   return {
-    version: 3,
+    version: 4,
     settings: { ...DEFAULT_SETTINGS },
     courses: SEED_COURSES,
     rounds: [],

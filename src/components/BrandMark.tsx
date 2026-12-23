@@ -7,7 +7,8 @@ interface BrandMarkProps {
 }
 
 /**
- * Custom uFree disc-flight emblem: matte ink basket silhouette + signal orange S-curve flight path.
+ * San Francisco uFree emblem: Golden Gate Bridge Art Deco tower (#C0362C) +
+ * suspension flight arc into a Monterey Cypress disc golf basket (#124532).
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({ size = 30 }) => {
   return (
@@ -22,22 +23,39 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 30 }) => {
         stroke={Colors.ink}
         strokeWidth={2.4}
       />
-      {/* Basket pole & cage */}
-      <Line x1={25.5} y1={9.5} x2={25.5} y2={28.5} stroke={Colors.ink} strokeWidth={2} strokeLinecap="round" />
-      <Line x1={20.5} y1={11} x2={30.5} y2={11} stroke={Colors.ink} strokeWidth={2.2} strokeLinecap="round" />
-      <Path d="M21.5 11.5L22.5 19H28.5L29.5 11.5" stroke={Colors.ink} strokeWidth={1.3} strokeLinejoin="round" fill="none" />
-      <Line x1={20} y1={19.5} x2={31} y2={19.5} stroke={Colors.ink} strokeWidth={2} strokeLinecap="round" />
-      <Line x1={22.5} y1={28.5} x2={28.5} y2={28.5} stroke={Colors.ink} strokeWidth={2} strokeLinecap="round" />
-      {/* Flight S-curve */}
+      {/* Golden Gate Art Deco Twin Pier Tower (left) */}
+      <Line x1={7.8} y1={8.5} x2={7.8} y2={28.5} stroke={Colors.accent} strokeWidth={2.2} strokeLinecap="square" />
+      <Line x1={12.6} y1={8.5} x2={12.6} y2={28.5} stroke={Colors.accent} strokeWidth={2.2} strokeLinecap="square" />
+      <Line x1={6.6} y1={13.0} x2={13.8} y2={13.0} stroke={Colors.accent} strokeWidth={1.8} strokeLinecap="square" />
+      <Line x1={6.6} y1={19.0} x2={13.8} y2={19.0} stroke={Colors.accent} strokeWidth={1.8} strokeLinecap="square" />
+      {/* Roadway deck anchor */}
+      <Line x1={4.5} y1={24.8} x2={16.0} y2={24.8} stroke={Colors.ink} strokeWidth={1.6} strokeLinecap="square" />
+
+      {/* Suspension / Flight S-curve from tower into GGP basket */}
       <Path
-        d="M5.5 25.5C9.5 25 10.5 13.5 16.5 13.5C18.5 13.5 19.8 14.5 21 15"
+        d="M12.6 11.2 C 16.2 18.8, 17.6 13.0, 21.8 14.2"
         stroke={Colors.accent}
-        strokeWidth={2.2}
+        strokeWidth={2.1}
         strokeLinecap="round"
         fill="none"
       />
-      {/* Disc release dot */}
-      <Circle cx={6} cy={25.5} r={2.2} fill={Colors.ink} />
+      <Circle cx={19.6} cy={14.5} r={1.8} fill={Colors.accent} stroke={Colors.ink} strokeWidth={0.9} />
+
+      {/* Golden Gate Park Basket (right) */}
+      <Line x1={26.2} y1={10.2} x2={26.2} y2={28.5} stroke={Colors.ink} strokeWidth={2.0} strokeLinecap="square" />
+      <Rect
+        x={21.4}
+        y={9.4}
+        width={9.6}
+        height={3.2}
+        rx={0}
+        fill={Colors.pine}
+        stroke={Colors.ink}
+        strokeWidth={1.1}
+      />
+      <Path d="M22.4 12.8L23.4 19.2H29.0L30.0 12.8" stroke={Colors.ink} strokeWidth={1.2} strokeLinejoin="round" fill="none" />
+      <Line x1={21.0} y1={19.6} x2={31.4} y2={19.6} stroke={Colors.ink} strokeWidth={1.9} strokeLinecap="square" />
+      <Line x1={23.2} y1={28.2} x2={29.2} y2={28.2} stroke={Colors.ink} strokeWidth={2.0} strokeLinecap="square" />
     </Svg>
   );
 };

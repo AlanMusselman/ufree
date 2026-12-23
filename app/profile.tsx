@@ -533,7 +533,7 @@ export default function ProfileScreen() {
               setHandle(txt.toLowerCase().replace(/[^a-z0-9_@]/g, ''));
               setHandleStatus({ state: 'idle', text: '' });
             }}
-            placeholder="fieldcraft_dg"
+            placeholder="ggp_birdie"
             placeholderTextColor={Colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -587,7 +587,7 @@ export default function ProfileScreen() {
             style={styles.input}
             value={homeCourse}
             onChangeText={setHomeCourse}
-            placeholder="Local park name"
+            placeholder="e.g. Golden Gate Park DGC"
             placeholderTextColor={Colors.textMuted}
             maxLength={80}
           />

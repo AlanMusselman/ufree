@@ -117,12 +117,27 @@ export const UFreePreloader: React.FC<UFreePreloaderProps> = ({ ready, onFinishe
         <View style={[styles.tick, styles.tickBR]} />
 
         <View style={styles.eyebrowBar}>
-          <Text style={styles.eyebrow}>DISC GOLF SCORECARD</Text>
+          <Text style={styles.eyebrow}>SAN FRANCISCO · 37.77°N</Text>
         </View>
 
-        {/* Animated Disc Flight -> Basket Chains SVG */}
+        {/* Animated Disc Flight Across the Bay -> GGP Basket */}
         <View style={styles.svgBox}>
           <Svg width={250} height={116} viewBox="0 0 250 116">
+            {/* Subtle Marin Headlands ridge line */}
+            <Path
+              d="M12 102 L44 74 L74 84 L112 62 L152 80 L190 70 L238 102"
+              stroke={Colors.border}
+              strokeWidth={1.2}
+              strokeDasharray="3 4"
+              fill="none"
+            />
+            {/* Subtle Golden Gate Bridge twin pier tower */}
+            <Line x1={62} y1={24} x2={62} y2={101} stroke={Colors.accent} strokeWidth={2} opacity={0.38} />
+            <Line x1={78} y1={24} x2={78} y2={101} stroke={Colors.accent} strokeWidth={2} opacity={0.38} />
+            <Line x1={58} y1={40} x2={82} y2={40} stroke={Colors.accent} strokeWidth={1.8} opacity={0.38} />
+            <Line x1={58} y1={62} x2={82} y2={62} stroke={Colors.accent} strokeWidth={1.8} opacity={0.38} />
+            <Line x1={12} y1={84} x2={122} y2={84} stroke={Colors.border} strokeWidth={1.2} opacity={0.6} />
+
             <Line x1={12} y1={102} x2={238} y2={102} stroke={Colors.ink} strokeWidth={1.5} />
             {/* Sharp 0px Tee Pad */}
             <Rect x={14} y={91} width={28} height={11} rx={0} fill={Colors.ink} />
@@ -189,7 +204,7 @@ export const UFreePreloader: React.FC<UFreePreloaderProps> = ({ ready, onFinishe
           <Text style={styles.wordmark}>uFree</Text>
           <View style={styles.accentRule} />
           <Text style={styles.tagline}>
-            FREE FOREVER · OFFLINE FIRST · ZERO PAYWALLS
+            SAN FRANCISCO DISC GOLF · $0 FOREVER · OFFLINE
           </Text>
         </View>
 
@@ -199,7 +214,7 @@ export const UFreePreloader: React.FC<UFreePreloaderProps> = ({ ready, onFinishe
             <View style={[styles.trackFill, { width: `${barPct}%` }]} />
           </View>
           <Text style={styles.statusText}>
-            {ready && progress >= 0.92 ? 'READY TO TEE OFF' : 'LOADING FIELD LEDGER...'}
+            {ready && progress >= 0.92 ? 'READY AT GOLDEN GATE PARK' : 'LOADING SF FIELD LEDGER...'}
           </Text>
         </View>
       </View>
@@ -271,9 +286,9 @@ const styles = StyleSheet.create({
     borderRightWidth: 2,
   },
   eyebrowBar: {
-    borderWidth: 1.25,
-    borderColor: Colors.pine,
-    backgroundColor: Colors.pineDim,
+    borderWidth: 1.5,
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accentDim,
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 0,
@@ -281,7 +296,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontFamily: Fonts.monoBold,
     fontSize: 9.5,
-    color: Colors.pine,
+    color: Colors.accent,
     letterSpacing: 1.4,
   },
   svgBox: {

@@ -1,37 +1,37 @@
 export const Colors = {
-  // Paper & Ink — High-Contrast Direct-Sunlight Fieldcraft Palette
-  bg: '#F7F4EC',
+  // Pacific Fog & Basalt Ink — San Francisco High-Contrast Daylight Palette
+  bg: '#F4F3EF',
   surface: '#FFFFFF',
-  surfaceElevated: '#ECE6D8',
-  tabBar: '#F2EEE4',
-  border: '#A8A08E',
-  borderStrong: '#0B0E0B',
+  surfaceElevated: '#E6E7E3',
+  tabBar: '#ECECE7',
+  border: '#989E9D',
+  borderStrong: '#0A0D0E',
 
-  // Deep Matte Inks (AAA contrast in bright glare)
-  textPrimary: '#0B0E0B',
-  textSecondary: '#232B23',
-  textMuted: '#3D463D',
+  // Deep Basalt Inks (AAA contrast in bright SF glare & fog)
+  textPrimary: '#0A0D0E',
+  textSecondary: '#1F2726',
+  textMuted: '#3B4544',
 
-  // Heritage Outdoor Accents (high-visibility daylight saturation)
-  accent: '#C43E12', // Basket Signal Orange
-  accentDim: '#FCE8E0',
-  accentBorder: '#C43E12',
-  pine: '#14472F', // Deep Heritage Forest Green
-  pineDim: '#DCEEE5',
-  gold: '#8F5706', // Deep Ochre Gold
+  // San Francisco Architectural Accents
+  accent: '#C0362C', // Golden Gate International Orange
+  accentDim: '#FBE7E5',
+  accentBorder: '#C0362C',
+  pine: '#124532', // Golden Gate Park Monterey Cypress
+  pineDim: '#DAECE4',
+  gold: '#945605', // Presidio Ochre
   goldDim: '#FAF0D6',
-  par: '#232B23',
-  parDim: '#ECE6D8',
-  bogey: '#C43E12',
-  bogeyDim: '#FCE8E0',
-  double: '#9E1B1B',
+  par: '#1F2726',
+  parDim: '#E6E7E3',
+  bogey: '#C0362C',
+  bogeyDim: '#FBE7E5',
+  double: '#991B1B',
   doubleDim: '#F8DDDD',
-  sky: '#1B4763', // Deep Slate Blue for ratings
-  skyDim: '#DFECF4',
+  sky: '#164A66', // San Francisco Bay Slate
+  skyDim: '#DCEAF2',
 
   white: '#FFFFFF',
-  danger: '#9E1B1B',
-  ink: '#0B0E0B',
+  danger: '#991B1B',
+  ink: '#0A0D0E',
 } as const;
 
 export function getScoreColor(diff: number): string {

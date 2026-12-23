@@ -18,45 +18,75 @@ export async function loadOpenFlightState(): Promise<OpenFlightState> {
     }
     const initial = createInitialState();
     const seedCourseMap = new Map(initial.courses.map((c) => [c.id, c]));
+    const bayAreaSeedIds = [
+      'course-golden-gate-park',
+      'course-gleneagles-sf',
+      'course-aquatic-park-berkeley',
+      'course-oyster-bay-sl',
+      'course-stafford-lake-marin',
+    ];
 
-    // Backfill starter GPS pins/centers onto previously saved starter courses (never overwriting user pins)
-    const hydratedCourses = (parsed.courses.length > 0 ? parsed.courses : initial.courses).map(
+    // Backfill starter GPS pins/centers and missing GGP long-pin layout onto saved starter courses
+    let hydratedCourses = (parsed.courses.length > 0 ? parsed.courses : initial.courses).map(
       (course) => {
         const seedCourse = seedCourseMap.get(course.id);
         if (!seedCourse) return course;
+        const hydratedLayouts = course.layouts.map((layout) => {
+          const seedLayout = seedCourse.layouts.find((sl) => sl.id === layout.id);
+          if (!seedLayout) return layout;
+          return {
+            ...layout,
+            holes: layout.holes.map((hole) => {
+              const seedHole = seedLayout.holes.find((sh) => sh.number === hole.number);
+              if (!seedHole) return hole;
+              const cleanTee =
+                hole.teeCoord && Number.isFinite(hole.teeCoord.lat) && Number.isFinite(hole.teeCoord.lon)
+                  ? hole.teeCoord
+                  : seedHole.teeCoord;
+              const cleanBasket =
+                hole.basketCoord && Number.isFinite(hole.basketCoord.lat) && Number.isFinite(hole.basketCoord.lon)
+                  ? hole.basketCoord
+                  : seedHole.basketCoord;
+              return {
+                ...hole,
+                teeCoord: cleanTee,
+                basketCoord: cleanBasket,
+              };
+            }),
+          };
+        });
+        // Non-destructively add newly introduced seed layouts (e.g. GGP B/C Long Pins)
+        const existingLayoutIds = new Set(hydratedLayouts.map((l) => l.id));
+        const extraLayouts = seedCourse.layouts.filter((sl) => !existingLayoutIds.has(sl.id));
         return {
           ...course,
           centerCoord: course.centerCoord ?? seedCourse.centerCoord,
-          layouts: course.layouts.map((layout) => {
-            const seedLayout = seedCourse.layouts.find((sl) => sl.id === layout.id);
-            if (!seedLayout) return layout;
-            return {
-              ...layout,
-              holes: layout.holes.map((hole) => {
-                const seedHole = seedLayout.holes.find((sh) => sh.number === hole.number);
-                if (!seedHole) return hole;
-                const cleanTee =
-                  hole.teeCoord && Number.isFinite(hole.teeCoord.lat) && Number.isFinite(hole.teeCoord.lon)
-                    ? hole.teeCoord
-                    : seedHole.teeCoord;
-                const cleanBasket =
-                  hole.basketCoord && Number.isFinite(hole.basketCoord.lat) && Number.isFinite(hole.basketCoord.lon)
-                    ? hole.basketCoord
-                    : seedHole.basketCoord;
-                return {
-                  ...hole,
-                  teeCoord: cleanTee,
-                  basketCoord: cleanBasket,
-                };
-              }),
-            };
-          }),
+          layouts: [...hydratedLayouts, ...extraLayouts],
         };
       }
     );
 
+    // Non-destructively prepend missing SF Bay Area starter courses on upgrade to v4
+    const existingIds = new Set(hydratedCourses.map((c) => c.id));
+    const missingBayCourses = bayAreaSeedIds
+      .filter((id) => !existingIds.has(id))
+      .map((id) => seedCourseMap.get(id)!)
+      .filter(Boolean);
+    if (missingBayCourses.length > 0) {
+      hydratedCourses = [...missingBayCourses, ...hydratedCourses];
+    }
+
+    // For fresh zero-round users migrating from v3, surface Golden Gate Park DGC first
+    if ((parsed.version ?? 0) < 4 && parsed.rounds.length === 0) {
+      const ggpIdx = hydratedCourses.findIndex((c) => c.id === 'course-golden-gate-park');
+      if (ggpIdx > 0) {
+        const [ggp] = hydratedCourses.splice(ggpIdx, 1);
+        hydratedCourses = [ggp, ...hydratedCourses];
+      }
+    }
+
     return {
-      version: 3,
+      version: 4,
       settings: {
         ...initial.settings,
         ...(parsed.settings ?? {}),
