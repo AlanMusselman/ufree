@@ -77,6 +77,10 @@ for (const file of [
 }
 fs.copyFileSync(path.join(root, 'assets', 'icon.png'), path.join(outDir, 'icon.png'));
 fs.copyFileSync(path.join(root, 'assets', 'favicon.png'), path.join(outDir, 'favicon.png'));
+const appFaviconIco = path.join(appOutDir, 'favicon.ico');
+if (fs.existsSync(appFaviconIco)) {
+  fs.copyFileSync(appFaviconIco, path.join(outDir, 'favicon.ico'));
+}
 
 const landingHtml = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
 if (/u[\s._-]*disc/i.test(landingHtml)) {
