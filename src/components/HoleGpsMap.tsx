@@ -43,7 +43,7 @@ type LayerMode = 'sat' | 'map' | 'grid';
 type PinMode = 'view' | 'tee' | 'pin';
 
 const MAP_HEIGHT = 310;
-const DEFAULT_CENTER: GeoPoint = { lat: 36.9964, lon: -122.0012 };
+const DEFAULT_CENTER: GeoPoint = { lat: 37.7712, lon: -122.4902 };
 
 function isValidCoord(pt?: GeoPoint | null): pt is GeoPoint {
   return (

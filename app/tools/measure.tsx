@@ -128,7 +128,7 @@ export default function MeasureThrowScreen() {
 
   const handleSimulateWalk = () => {
     selectHaptic();
-    const base: Coords = teeCoords ?? { latitude: 36.9964, longitude: -122.0012, accuracy: 3 };
+    const base: Coords = teeCoords ?? { latitude: 37.7712, longitude: -122.4902, accuracy: 3 };
     if (!teeCoords) setTeeCoords(base);
     const feetNorth = 220 + Math.round(Math.random() * 145);
     const feetEast = Math.round((Math.random() - 0.5) * 90);

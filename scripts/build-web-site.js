@@ -68,6 +68,8 @@ for (const file of [
   'index.html',
   'manifest.json',
   'sw.js',
+  'robots.txt',
+  'sitemap.xml',
   'og-card.png',
   'icon-192.png',
   'icon-512.png',

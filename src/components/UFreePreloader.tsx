@@ -9,7 +9,7 @@ interface UFreePreloaderProps {
   onFinished: () => void;
 }
 
-const MIN_DISPLAY_MS = 820;
+const MIN_DISPLAY_MS = 640;
 
 function sampleFlightCurve(t: number): { x: number; y: number } {
   const p0 = { x: 30, y: 92 };
@@ -62,7 +62,7 @@ export const UFreePreloader: React.FC<UFreePreloaderProps> = ({ ready, onFinishe
 
     const anim = Animated.timing(flightAnim, {
       toValue: 1,
-      duration: 700,
+      duration: 580,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     });

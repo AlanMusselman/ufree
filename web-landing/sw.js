@@ -1,5 +1,5 @@
-/* uFree Network-First PWA Service Worker v2 (Offline Woods Ready) */
-const CACHE_NAME = 'ufree-shell-v2';
+/* uFree SF Network-First PWA Service Worker v3 (Offline Woods Ready) */
+const CACHE_NAME = 'ufree-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/app',
@@ -8,6 +8,8 @@ const SHELL_ASSETS = [
   '/icon-512.png',
   '/apple-touch-icon.png',
   '/favicon.png',
+  '/favicon.ico',
+  '/og-card.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -63,14 +65,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable hashed JS bundles + bundled TTF fonts & icons serve cache-first after first fetch
+  // Immutable hashed JS bundles + bundled TTF fonts, icons & OG card serve cache-first after first fetch
   if (
     url.pathname.startsWith('/app/_expo/') ||
     url.pathname.startsWith('/app/assets/') ||
     url.pathname === '/icon-192.png' ||
     url.pathname === '/icon-512.png' ||
     url.pathname === '/apple-touch-icon.png' ||
-    url.pathname === '/favicon.png'
+    url.pathname === '/favicon.png' ||
+    url.pathname === '/favicon.ico' ||
+    url.pathname === '/og-card.png'
   ) {
     event.respondWith(
       caches.match(req).then(

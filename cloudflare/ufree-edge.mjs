@@ -2,7 +2,14 @@ const ORIGIN_HOST = 'https://openflight-discgolf.web.app';
 const APEX_HOST = 'ufreediscgolf.com';
 const WWW_HOST = 'www.ufreediscgolf.com';
 
-const NO_CACHE_PATHS = new Set(['/', '/index.html', '/sw.js', '/app', '/app/index.html']);
+const NO_CACHE_PATHS = new Set([
+  '/',
+  '/index.html',
+  '/sw.js',
+  '/manifest.json',
+  '/app',
+  '/app/index.html',
+]);
 
 export default {
   async fetch(request) {
@@ -21,6 +28,8 @@ export default {
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': 'no-cache, max-age=0, must-revalidate',
+            'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+            'X-Content-Type-Options': 'nosniff',
             'X-Served-By-Edge': 'ufree-edge',
           },
         }
@@ -49,6 +58,8 @@ export default {
 
     const outHeaders = new Headers(upstream.headers);
     outHeaders.delete('x-fh-requested-host');
+    outHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    outHeaders.set('Permissions-Policy', 'geolocation=(self), camera=(self)');
     outHeaders.set('X-Content-Type-Options', 'nosniff');
     outHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     outHeaders.set('X-Served-By-Edge', 'ufree-edge');
@@ -56,7 +67,10 @@ export default {
     const ct = (outHeaders.get('content-type') || '').toLowerCase();
     if (NO_CACHE_PATHS.has(url.pathname) || ct.includes('text/html')) {
       outHeaders.set('Cache-Control', 'no-cache, max-age=0, must-revalidate');
-    } else if (url.pathname.startsWith('/app/_expo/')) {
+      if (ct.includes('text/html')) {
+        outHeaders.set('Accept-CH', 'Sec-CH-UA-Model');
+      }
+    } else if (url.pathname.startsWith('/app/_expo/') || url.pathname.startsWith('/app/assets/')) {
       outHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
     }
 

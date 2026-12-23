@@ -1,12 +1,12 @@
 import { BagDisc, DiscMold } from '../types/models';
 
 export const DISC_SWATCHES = [
-  '#C94A1E', // Signal Orange
-  '#1F5139', // Forest Pine
-  '#2A5570', // Slate Blue
-  '#A66B14', // Ochre Gold
-  '#A82626', // Crimson
-  '#171C17', // Charcoal Ink
+  '#C0362C', // International Orange
+  '#124532', // Monterey Cypress
+  '#164A66', // Bay Slate
+  '#945605', // Presidio Ochre
+  '#991B1B', // Crimson
+  '#0A0D0E', // Basalt Ink
   '#6B4F8A', // Heather Plum
   '#2E7D78', // Teal
 ] as const;
@@ -123,7 +123,7 @@ export const STARTER_BAG: BagDisc[] = [
     turn: 0,
     fade: 1,
     wear: 'seasoned',
-    color: '#171C17',
+    color: '#0A0D0E',
     inBag: true,
     notes: 'Inside circle putter',
   },
@@ -139,7 +139,7 @@ export const STARTER_BAG: BagDisc[] = [
     turn: 0,
     fade: 3,
     wear: 'new',
-    color: '#C94A1E',
+    color: '#C0362C',
     inBag: true,
     notes: 'Reliable forehand & wind approach',
   },
@@ -155,7 +155,7 @@ export const STARTER_BAG: BagDisc[] = [
     turn: -1,
     fade: 1,
     wear: 'seasoned',
-    color: '#1F5139',
+    color: '#124532',
     inBag: true,
     notes: 'Workhorse straight mid',
   },

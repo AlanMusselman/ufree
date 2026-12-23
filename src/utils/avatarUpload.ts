@@ -75,7 +75,7 @@ function pickAndCompressWeb(): Promise<AvatarPickResult> {
             const sx = Math.max(0, Math.floor(((img.naturalWidth || img.width) - side) / 2));
             const sy = Math.max(0, Math.floor(((img.naturalHeight || img.height) - side) / 2));
 
-            ctx.fillStyle = '#FCF9F2';
+            ctx.fillStyle = '#F4F3EF';
             ctx.fillRect(0, 0, TARGET_SIZE, TARGET_SIZE);
             ctx.drawImage(img, sx, sy, side, side, 0, 0, TARGET_SIZE, TARGET_SIZE);
 
