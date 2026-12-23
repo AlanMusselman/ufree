@@ -23,28 +23,28 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg: #F4F0E6;
-      --surface: #FCF9F2;
+      --bg: #F7F4EC;
+      --surface: #FFFFFF;
       --elevated: #ECE6D8;
-      --ink: #171C17;
-      --text: #1E241E;
-      --muted: #5C655B;
-      --border: #C9C1B0;
-      --accent: #C94A1E;
-      --accent-dim: #F7E1D7;
-      --pine: #1F5139;
-      --pine-dim: #DCEAE2;
-      --gold: #A66B14;
-      --gold-dim: #F5E8CE;
-      --slate: #2A5570;
-      --danger: #B3322A;
-      --danger-dim: #F4DCD9;
-      --font-display: 'Barlow Condensed', Impact, sans-serif;
-      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --ink: #0B0E0B;
+      --text: #0B0E0B;
+      --muted: #3A433A;
+      --border: #A8A08E;
+      --accent: #C43E12;
+      --accent-dim: #FCE8E0;
+      --pine: #14472F;
+      --pine-dim: #DCEEE5;
+      --gold: #8F5706;
+      --gold-dim: #FAF0D6;
+      --slate: #1B4763;
+      --danger: #9E1B1B;
+      --danger-dim: #F8DDDD;
+      --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
 
@@ -62,6 +62,7 @@
 
     body {
       margin: 0;
+      font-weight: 600;
       background-color: var(--bg);
       background-image:
         linear-gradient(to right, rgba(23, 28, 23, 0.04) 1px, transparent 1px),
@@ -277,10 +278,10 @@
 
     h1 {
       font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(46px, 8vw, 84px);
-      line-height: 0.94;
-      letter-spacing: 0.5px;
+      font-weight: 900;
+      font-size: clamp(36px, 6.6vw, 72px);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
       color: var(--ink);
       margin: 0 0 18px;
       text-transform: uppercase;
@@ -324,9 +325,10 @@
 
     .ticker-val {
       font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 32px;
+      font-weight: 900;
+      font-size: clamp(22px, 3vw, 28px);
       line-height: 1;
+      letter-spacing: -0.015em;
       color: var(--ink);
     }
 
@@ -365,10 +367,10 @@
 
     h2 {
       font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(34px, 5vw, 48px);
-      line-height: 0.98;
-      letter-spacing: 0.4px;
+      font-weight: 900;
+      font-size: clamp(28px, 4.4vw, 42px);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
       color: var(--ink);
       margin: 0;
       text-transform: uppercase;

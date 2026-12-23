@@ -6,5 +6,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "dist-site", "dist-gh", "web-landing", "scripts", "cloudflare"]
 }

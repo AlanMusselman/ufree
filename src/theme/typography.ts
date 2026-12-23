@@ -1,9 +1,9 @@
 export const Fonts = {
-  displayBold: 'BarlowCondensed_700Bold',
-  displayBlack: 'BarlowCondensed_800ExtraBold',
-  sans: 'DMSans_400Regular',
-  sansMed: 'DMSans_500Medium',
-  sansBold: 'DMSans_700Bold',
-  mono: 'JetBrainsMono_500Medium',
-  monoBold: 'JetBrainsMono_700Bold',
+  displayBold: 'Archivo_800ExtraBold',
+  displayBlack: 'Archivo_900Black',
+  sans: 'Inter_600SemiBold',
+  sansMed: 'Inter_700Bold',
+  sansBold: 'Inter_800ExtraBold',
+  mono: 'JetBrainsMono_700Bold',
+  monoBold: 'JetBrainsMono_800ExtraBold',
 } as const;

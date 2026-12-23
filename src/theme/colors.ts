@@ -1,37 +1,37 @@
 export const Colors = {
-  // Paper & Ink — Fieldcraft Scorecard Daylight Palette
-  bg: '#F4F0E6',
-  surface: '#FCF9F2',
-  surfaceElevated: '#EAE3D3',
-  tabBar: '#EFEADD',
-  border: '#D5CDBA',
-  borderStrong: '#171C17',
+  // Paper & Ink — High-Contrast Direct-Sunlight Fieldcraft Palette
+  bg: '#F7F4EC',
+  surface: '#FFFFFF',
+  surfaceElevated: '#ECE6D8',
+  tabBar: '#F2EEE4',
+  border: '#A8A08E',
+  borderStrong: '#0B0E0B',
 
-  // Matte Charcoal-Pine Inks
-  textPrimary: '#171C17',
-  textSecondary: '#4E574E',
-  textMuted: '#7F867B',
+  // Deep Matte Inks (AAA contrast in bright glare)
+  textPrimary: '#0B0E0B',
+  textSecondary: '#232B23',
+  textMuted: '#3D463D',
 
-  // Heritage Outdoor Accents
-  accent: '#C94A1E', // Basket Signal Orange
-  accentDim: '#F9E6DE',
-  accentBorder: '#C94A1E',
-  pine: '#1F5139', // Heritage Forest Green
-  pineDim: '#E2EFE8',
-  gold: '#A66B14', // Ochre Gold
-  goldDim: '#F8EDD2',
-  par: '#4E574E',
-  parDim: '#EAE3D3',
-  bogey: '#C94A1E',
-  bogeyDim: '#F9E6DE',
-  double: '#A82626',
-  doubleDim: '#F6DFDF',
-  sky: '#2A5570', // Slate Blue for ratings
-  skyDim: '#E2ECF2',
+  // Heritage Outdoor Accents (high-visibility daylight saturation)
+  accent: '#C43E12', // Basket Signal Orange
+  accentDim: '#FCE8E0',
+  accentBorder: '#C43E12',
+  pine: '#14472F', // Deep Heritage Forest Green
+  pineDim: '#DCEEE5',
+  gold: '#8F5706', // Deep Ochre Gold
+  goldDim: '#FAF0D6',
+  par: '#232B23',
+  parDim: '#ECE6D8',
+  bogey: '#C43E12',
+  bogeyDim: '#FCE8E0',
+  double: '#9E1B1B',
+  doubleDim: '#F8DDDD',
+  sky: '#1B4763', // Deep Slate Blue for ratings
+  skyDim: '#DFECF4',
 
-  white: '#FCF9F2',
-  danger: '#A82626',
-  ink: '#171C17',
+  white: '#FFFFFF',
+  danger: '#9E1B1B',
+  ink: '#0B0E0B',
 } as const;
 
 export function getScoreColor(diff: number): string {
